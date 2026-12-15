@@ -440,7 +440,6 @@ h2:first-child{margin-top:0}
 
 <!-- Вбудований застосунок «Glovo — облік зміни» (відкривається кнопкою Glovo на головній).
      Закриваючий тег script всередині записано як <\/script> і відновлюється при запуску. -->
-<script type="text/html" id="glovoTpl">
 <!DOCTYPE html>
 <html lang="uk">
 <head>
@@ -490,6 +489,10 @@ button:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
 @keyframes sp{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion: reduce){.spinner{animation-duration:2.4s}}
 
+/* банер діагностики: видно, лише якщо скрипт не запустився */
+#gz-boot{margin:0 0 14px;padding:12px 14px;border:1px solid var(--red);border-radius:10px;background:rgba(255,92,122,.1);color:var(--red);font-size:.85rem;line-height:1.4;overflow-wrap:anywhere}
+#gz-boot[hidden]{display:none}
+
 /* велика сума зверху */
 .hero{position:sticky;top:0;z-index:5;margin:-14px -14px 14px;padding:12px 18px 12px;text-align:center;background:rgba(8,6,18,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--lime);box-shadow:0 6px 22px rgba(184,255,59,.18)}
 .hero small{display:block;font-size:.8rem;color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
@@ -525,7 +528,7 @@ button:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
 .total b.neg{color:var(--red);text-shadow:0 0 8px var(--red),0 0 24px rgba(255,92,122,.6)}
 .sub{font-size:.85rem;color:var(--cyan);text-align:right;margin-top:2px}
 
-button{font:inherit;cursor:pointer}
+button{font:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .btn{width:100%;min-height:50px;border:1px solid var(--cyan);border-radius:12px;background:rgba(34,243,255,.1);color:var(--cyan);font-weight:700;font-size:1.05rem;letter-spacing:.03em;text-shadow:0 0 8px rgba(34,243,255,.8);box-shadow:0 0 14px rgba(34,243,255,.5),inset 0 0 12px rgba(34,243,255,.15)}
 .btn:active{background:rgba(34,243,255,.25)}
 .btn.ghost{background:transparent;color:var(--muted);border:1px solid var(--line);box-shadow:none;text-shadow:none;margin-top:10px;font-weight:600}
@@ -563,7 +566,7 @@ button{font:inherit;cursor:pointer}
 .phtab b.u{color:var(--cyan)}.phtab b.g{color:var(--lime)}.phtab b.t{color:var(--pink)}
 
 /* навігація */
-nav{position:fixed;bottom:0;left:0;right:0;background:rgba(8,6,18,.94);border-top:1px solid var(--pink);box-shadow:0 0 16px rgba(255,43,214,.4);display:flex;padding-bottom:env(safe-area-inset-bottom)}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:10;background:rgba(8,6,18,.94);border-top:1px solid var(--pink);box-shadow:0 0 16px rgba(255,43,214,.4);display:flex;padding-bottom:env(safe-area-inset-bottom)}
 nav button{flex:1 1 0;border:0;background:none;color:var(--muted);padding:12px 2px;font-weight:600;font-size:.9rem;min-height:54px;border-top:3px solid transparent}
 nav button[aria-selected="true"]{color:var(--pink);border-top-color:var(--pink);text-shadow:0 0 8px var(--pink)}
 .note{font-size:.8rem;color:var(--muted);line-height:1.45;margin-top:10px}
@@ -576,6 +579,9 @@ nav button[aria-selected="true"]{color:var(--pink);border-top-color:var(--pink);
 </header>
 
 <main>
+  <!-- Видно лише якщо JavaScript не запустився або впав -->
+  <div id="gz-boot" role="alert">⚠️ Скрипт не запущено. Найчастіше це iframe з атрибутом sandbox без allow-scripts, або HTML вставлено через innerHTML.</div>
+
   <!-- ЗМІНА -->
   <section class="view active" id="view-shift">
     <div class="hero">
@@ -671,8 +677,8 @@ nav button[aria-selected="true"]{color:var(--pink);border-top-color:var(--pink);
       <div class="sub" id="r-perhour"></div>
     </div>
 
-    <button class="btn" id="save" disabled>Зберегти зміну</button>
-    <button class="btn ghost" id="clear">Очистити форму</button>
+    <button type="button" class="btn" id="save" disabled>Зберегти зміну</button>
+    <button type="button" class="btn ghost" id="clear">Очистити форму</button>
   </section>
 
   <!-- ІСТОРІЯ -->
@@ -684,14 +690,14 @@ nav button[aria-selected="true"]{color:var(--pink);border-top-color:var(--pink);
       <div class="hero-f" id="h-hero-f"></div>
     </div>
     <div class="useg" id="h-seg" role="group" aria-label="Період">
-      <button data-u="day">День</button>
-      <button data-u="week">Тиждень</button>
-      <button data-u="month">Місяць</button>
+      <button type="button" data-u="day">День</button>
+      <button type="button" data-u="week">Тиждень</button>
+      <button type="button" data-u="month">Місяць</button>
     </div>
     <div class="pnav">
-      <button id="h-prev" aria-label="Попередній період">‹</button>
+      <button type="button" id="h-prev" aria-label="Попередній період">‹</button>
       <span id="h-label"></span>
-      <button id="h-next" aria-label="Наступний період">›</button>
+      <button type="button" id="h-next" aria-label="Наступний період">›</button>
     </div>
     <div class="totals">
       <div><small>Км</small><b id="t-km">0</b></div>
@@ -719,7 +725,7 @@ nav button[aria-selected="true"]{color:var(--pink);border-top-color:var(--pink);
       <p class="note" id="ph-note"></p>
     </div>
     <div id="list"></div>
-    <button class="btn ghost" id="csv">Завантажити CSV</button>
+    <button type="button" class="btn ghost" id="csv">Завантажити CSV</button>
   </section>
 
   <!-- НАЛАШТУВАННЯ -->
@@ -783,28 +789,43 @@ nav button[aria-selected="true"]{color:var(--pink);border-top-color:var(--pink);
 </main>
 
 <nav role="tablist">
-  <button role="tab" aria-selected="true" data-view="shift">Зміна</button>
-  <button role="tab" aria-selected="false" data-view="history">Історія</button>
-  <button role="tab" aria-selected="false" data-view="settings">Налаштування</button>
+  <button type="button" role="tab" aria-selected="true" data-view="shift">Зміна</button>
+  <button type="button" role="tab" aria-selected="false" data-view="history">Історія</button>
+  <button type="button" role="tab" aria-selected="false" data-view="settings">Налаштування</button>
 </nav>
 
-<script>
+<script id="gz-code">
 (() => {
+  // захист від подвійного запуску (основний запуск + запасний)
+  if (window.__gzStarted) return;
+  window.__gzStarted = true;
+
+  const boot = document.getElementById('gz-boot');
+  const showErr = msg => { if (boot) { boot.hidden = false; boot.textContent = '⚠️ Помилка скрипта: ' + msg; } };
+  window.addEventListener('error', e => showErr(e.message || 'невідома помилка'));
+  window.addEventListener('unhandledrejection', e => showErr((e.reason && e.reason.message) || String(e.reason)));
+  if (boot) boot.hidden = true;
+
   // ---------- сховище (з запасним варіантом, якщо localStorage недоступний) ----------
   const mem = {};
   const store = {
     get(k){ try { return localStorage.getItem(k); } catch(e){ return mem[k] ?? null; } },
     set(k,v){ try { localStorage.setItem(k,v); } catch(e){ mem[k] = v; } }
   };
+  const safeJSON = (s, fb) => { try { const v = JSON.parse(s); return v ?? fb; } catch(e){ return fb; } };
   const $ = id => document.getElementById(id);
 
   const defaults = { apiKey:'', model:'', price:'', cons:'', uVat:'19', uZus:'27.77', gVat:'19', gZus:'27.77' };
-  let settings = { ...defaults, ...JSON.parse(store.get('gz_settings') || '{}') };
+  let settings = { ...defaults, ...safeJSON(store.get('gz_settings'), {}) };
   if (/^gemini-2\./.test(settings.model || '')) settings.model = ''; // застарілі моделі: беремо модель основного додатка
-  let shifts = JSON.parse(store.get('gz_shifts') || '[]');
+  let shifts = safeJSON(store.get('gz_shifts'), []);
+  if (!Array.isArray(shifts)) shifts = [];
 
   // ключ і модель Gemini з основного додатка
-  const host = () => { try { return window.parent.glovoGemini() || {}; } catch(e){ return {}; } };
+  const host = () => { try { return (window.parent && window.parent !== window && window.parent.glovoGemini && window.parent.glovoGemini()) || {}; } catch(e){ return {}; } };
+
+  // ---------- стан редагування (оголошено на початку, щоб calc() не впав) ----------
+  let editId = null, editSrc = null;
 
   // ---------- форматування ----------
   const nf = (n, d=2) => n.toLocaleString('uk-UA', { minimumFractionDigits:d, maximumFractionDigits:d });
@@ -813,6 +834,7 @@ nav button[aria-selected="true"]{color:var(--pink);border-top-color:var(--pink);
   const hm = min => `${Math.floor(min/60)} год ${String(min%60).padStart(2,'0')} хв`;
   const pc = x => String(Math.round(x * 100) / 100).replace('.', ',');
   const rateOf = k => parseFloat(String(settings[k]).replace(',', '.')) || 0;
+  const fmtDate = d => { const [y,m,dd] = String(d).split('-'); return `${dd}.${m}.${y}`; };
 
   // netto → мінус VAT → від залишку мінус ZUS
   function taxes(n, vatP, zusP){
@@ -824,13 +846,14 @@ nav button[aria-selected="true"]{color:var(--pink);border-top-color:var(--pink);
   const gOf = s => s.gA != null ? s.gA : (s.after || 0);
 
   // ---------- вкладки ----------
-  document.querySelectorAll('nav button').forEach(b => b.addEventListener('click', () => {
-    document.querySelectorAll('nav button').forEach(x => x.setAttribute('aria-selected', x === b));
+  function showView(name){
+    document.querySelectorAll('nav button').forEach(x => x.setAttribute('aria-selected', x.dataset.view === name ? 'true' : 'false'));
     document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
-    $('view-' + b.dataset.view).classList.add('active');
+    $('view-' + name).classList.add('active');
     window.scrollTo(0,0);
-    if (b.dataset.view === 'history') renderHistory();
-  }));
+    if (name === 'history') renderHistory();
+  }
+  document.querySelectorAll('nav button').forEach(b => b.addEventListener('click', () => showView(b.dataset.view)));
 
   // ---------- налаштування ----------
   ['apiKey','model','price','cons','uVat','uZus','gVat','gZus'].forEach(k => {
@@ -849,7 +872,10 @@ nav button[aria-selected="true"]{color:var(--pink);border-top-color:var(--pink);
   const lastEnd = shifts.length ? shifts[0].kmEnd : null;
   if (lastEnd != null) { $('kmStart').value = lastEnd; $('hint-kmStart').textContent = 'Підставлено кінець попередньої зміни'; }
 
-  ['date','kmStart','kmEnd','tStart','tEnd','uber','glovo'].forEach(id => $(id).addEventListener('input', calc));
+  ['date','kmStart','kmEnd','tStart','tEnd','uber','glovo'].forEach(id => {
+    $(id).addEventListener('input', calc);
+    $(id).addEventListener('change', calc);
+  });
 
   // заповнює блок одного додатка в чеку, повертає розрахунок або null
   function fillApp(p, n, vatP, zusP, mins){
@@ -926,7 +952,6 @@ nav button[aria-selected="true"]{color:var(--pink);border-top-color:var(--pink);
   }
 
   // ---------- редагування збереженої зміни ----------
-  let editId = null, editSrc = null;
   function setEditUI(){
     $('edit-banner').hidden = editId == null;
     $('save').textContent = editId == null ? 'Зберегти зміну' : 'Зберегти зміни';
@@ -952,10 +977,11 @@ nav button[aria-selected="true"]{color:var(--pink);border-top-color:var(--pink);
     $('hint-kmStart').textContent = ''; $('hint-kmEnd').textContent = '';
     $('edit-date').textContent = fmtDate(s.date);
     setEditUI(); calc();
-    document.querySelector('nav button[data-view="shift"]').click();
+    showView('shift');
   }
 
   $('save').addEventListener('click', () => {
+    calc();
     const r = calc.last; if (!r) return;
     const rec = {
       id: Date.now(), date: $('date').value, kmStart: num('kmStart'), kmEnd: num('kmEnd'),
@@ -974,7 +1000,7 @@ nav button[aria-selected="true"]{color:var(--pink);border-top-color:var(--pink);
       const keepEnd = num('kmEnd');
       resetForm(keepEnd);
     }
-    document.querySelector('nav button[data-view="history"]').click();
+    showView('history');
   });
 
   function resetForm(nextStart){
@@ -1063,7 +1089,7 @@ nav button[aria-selected="true"]{color:var(--pink);border-top-color:var(--pink);
           <div class="item-sub">${nf(s.km,1)} км · ${hm(s.mins)} · ${s.tStart}–${s.tEnd}</div>
           <div class="item-sub">Uber ${zl(uOf(s))} · Glovo ${zl(gOf(s))} · пальне −${nf(s.fuel)} zł</div>
           <div class="item-sub" style="color:var(--cyan)">${h ? 'Uber ' + nf(uOf(s)/h) + ' · Glovo ' + nf(gOf(s)/h) + ' · разом ' + nf(s.net/h) + ' zł/год' : ''}</div>
-          <div class="item-act"><button class="edt" data-id="${s.id}">Редагувати</button><button class="del" data-id="${s.id}">Видалити</button></div>
+          <div class="item-act"><button type="button" class="edt" data-id="${s.id}">Редагувати</button><button type="button" class="del" data-id="${s.id}">Видалити</button></div>
         </div>`;
       }).join('');
     }
@@ -1074,7 +1100,6 @@ nav button[aria-selected="true"]{color:var(--pink);border-top-color:var(--pink);
   });
   $('h-prev').addEventListener('click', () => { hOff--; renderHistory(); });
   $('h-next').addEventListener('click', () => { if (hOff < 0) { hOff++; renderHistory(); } });
-  const fmtDate = d => { const [y,m,dd] = d.split('-'); return `${dd}.${m}.${y}`; };
 
   $('list').addEventListener('click', e => {
     const eb = e.target.closest('.edt');
@@ -1160,9 +1185,18 @@ nav button[aria-selected="true"]{color:var(--pink);border-top-color:var(--pink);
     return parseFloat(m[0]);
   }
 
+  setEditUI();
   calc();
 })();
 </script>
+
+<!-- Запасний запуск: якщо HTML вставлено через innerHTML, <script> вище не виконується,
+     а цей onerror спрацює й запустить копію скрипта. -->
+<img alt="" width="1" height="1" style="position:absolute;opacity:0;pointer-events:none"
+     src="data:image/png;base64,AAAA"
+     onerror="if(!window.__gzStarted){var o=document.getElementById('gz-code'),s=document.createElement('script');s.textContent=o.textContent;(document.body||document.documentElement).appendChild(s);}this.remove();">
+</body>
+</html>
 
 
 <!-- Вбудований застосунок «Grafik praca» (відкривається у вкладці «Робота»).
