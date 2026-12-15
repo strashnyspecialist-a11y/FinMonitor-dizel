@@ -1106,9 +1106,10 @@ nav button[aria-selected="true"]{color:var(--pink);border-top-color:var(--pink);
       : r.a.toLocaleDateString('uk-UA', { month:'long', year:'numeric' });
 
     const income = S.uberNet + S.glovoNet;
+    const absNet = income - S.fuel;
     $('t-km').textContent = nf(S.km,0);
     $('t-h').textContent = nf(S.mins/60,1);
-    $('t-ph').textContent = S.mins ? nf(income / (S.mins/60)) + ' zł' : '—';
+    $('t-ph').textContent = S.mins ? nf(absNet / (S.mins/60)) + ' zł' : '—';
     const th = $('t-hero');
     th.textContent = zl(income);
     th.classList.toggle('neg', income < 0);
@@ -1128,12 +1129,11 @@ nav button[aria-selected="true"]{color:var(--pink);border-top-color:var(--pink);
     $('s-fuel').textContent = S.n ? '−' + nf(S.fuel) + ' zł' : '—';
     $('s-net').textContent = zl(S.net);
 
-    // per-hour without fuel for apps; "разом" still after fuel for context
-    const phIncome = S.mins ? income / (S.mins/60) : null;
+    // Uber/Glovo окремо — без пального; «Разом» — абсолютне нетто з пальним
     $('ph-uber').textContent = perH(S.phUber);
     $('ph-glovo').textContent = perH(S.phGlovo);
-    $('ph-all').textContent = perH(phIncome);
-    $('ph-note').textContent = 'Чистими після VAT і ZUS (без пального). Години спільні. Період: ' + $('h-label').textContent + '.';
+    $('ph-all').textContent = perH(S.mins ? absNet / (S.mins/60) : null);
+    $('ph-note').textContent = 'Uber і Glovo — після VAT/ZUS без пального. «Разом» — абсолютне нетто (мінус пальне). Години спільні. Період: ' + $('h-label').textContent + '.';
 
     const list = $('list');
     if (!S.l.length) {
@@ -2292,7 +2292,9 @@ function renderGlovo(){
   const nt=$('#glwNet');
   nt.textContent=(income<0?'−':'')+f(Math.abs(income))+' zł';
   nt.classList.toggle('neg',income<0);
-  $('#glwPh').textContent=mins?f(income/(mins/60))+' zł':'—';
+  // велика сума — без пального; zł/год — абсолютне нетто (з пальним)
+  const absNet = income - fuel;
+  $('#glwPh').textContent=mins?f(absNet/(mins/60))+' zł':'—';
   $('#glwH').textContent=f(mins/60,1)+' год';
   $('#glwKm').textContent=f(km,0)+' км';
   const gf=$('#glwFuel');
