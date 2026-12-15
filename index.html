@@ -447,7 +447,7 @@ h2:first-child{margin-top:0}
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#080612">
-<title>Зміна — облік Glovo</title>
+<title>Зміна — облік Uber і Glovo</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&display=swap" rel="stylesheet">
@@ -490,14 +490,35 @@ button:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
 @keyframes sp{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion: reduce){.spinner{animation-duration:2.4s}}
 
+/* велика сума зверху */
+.hero{position:sticky;top:0;z-index:5;margin:-14px -14px 14px;padding:12px 18px 12px;text-align:center;background:rgba(8,6,18,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--lime);box-shadow:0 6px 22px rgba(184,255,59,.18)}
+.hero small{display:block;font-size:.8rem;color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
+.hero-n{font-size:clamp(40px,15vw,68px);font-weight:700;line-height:1.05;color:var(--lime);text-shadow:0 0 10px var(--lime),0 0 30px rgba(184,255,59,.55);font-variant-numeric:tabular-nums;white-space:nowrap}
+.hero-n.neg{color:var(--red);text-shadow:0 0 10px var(--red),0 0 30px rgba(255,92,122,.55)}
+.hero-s{font-size:.8rem;color:var(--cyan);margin-top:2px;min-height:1.1em;overflow-wrap:anywhere}
+.hero-f{font-size:.75rem;color:var(--red);margin-top:3px;min-height:1em;opacity:.9}
+.hero.plain{position:static;margin:0 0 14px;border:1px solid var(--lime);border-radius:12px}
+
+/* доходи за додатками */
+.apptag{display:inline-block;font-size:.75rem;font-weight:700;padding:1px 8px;border-radius:999px;margin-left:6px;vertical-align:1px}
+.apptag.u{color:var(--cyan);border:1px solid var(--cyan)}
+.apptag.g{color:var(--lime);border:1px solid var(--lime)}
+
 /* чек */
 .receipt{background:var(--surface);border:1px solid var(--pink);border-radius:12px;padding:16px;margin-bottom:14px;box-shadow:0 0 16px rgba(255,43,214,.4),inset 0 0 18px rgba(255,43,214,.08)}
 .receipt h2{margin-bottom:6px}
-.meta{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:.95rem;padding:6px 0}
+.meta{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:.95rem;padding:5px 0}
 .meta span:first-child{color:var(--muted);overflow-wrap:anywhere}
 .meta b{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;flex:0 0 auto}
 .sep{border:0;border-top:1px dashed var(--line);margin:8px 0}
 .minus b{color:var(--red)}
+.key span:first-child{color:var(--ink);font-weight:600}
+.key b{font-size:1.15rem;font-weight:700}
+.grp{border-top:1px dashed var(--line);padding-top:8px;margin-top:8px}
+.grp h3{font-size:1rem;font-weight:700;margin-bottom:2px}
+.grp.u h3,.grp.u .key b{color:var(--cyan);text-shadow:0 0 8px rgba(34,243,255,.6)}
+.grp.g h3,.grp.g .key b{color:var(--lime);text-shadow:0 0 8px rgba(184,255,59,.6)}
+.grp .ph{font-size:.8rem;color:var(--muted);text-align:right;min-height:1em}
 .total{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
 .total span{font-weight:600;font-size:1.1rem}
 .total b{font-size:2.2rem;font-weight:700;color:var(--lime);text-shadow:0 0 8px var(--lime),0 0 24px rgba(184,255,59,.6);font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -534,10 +555,12 @@ button{font:inherit;cursor:pointer}
 .item-act{display:flex;gap:22px}
 .edt{background:none;border:0;color:var(--cyan);font-size:.85rem;padding:6px 0;margin-top:4px;min-height:36px}
 .phcard h2{margin-bottom:10px}
-.phrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.phrow div{border:1px solid var(--line);border-radius:10px;padding:10px 8px;text-align:center}
-.phrow small{display:block;color:var(--muted);font-size:.75rem;margin-bottom:2px}
-.phrow b{font-size:1rem;color:var(--lime);text-shadow:0 0 8px rgba(184,255,59,.5);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.phtab{display:grid;grid-template-columns:62px repeat(3,minmax(0,1fr));gap:6px;align-items:center}
+.phtab small{color:var(--muted);font-size:.75rem;text-align:center}
+.phtab .lab{font-size:.85rem;font-weight:700}
+.phtab .lab.u{color:var(--cyan)}.phtab .lab.g{color:var(--lime)}.phtab .lab.t{color:var(--pink)}
+.phtab b{font-size:.9rem;font-variant-numeric:tabular-nums;text-align:center;border:1px solid var(--line);border-radius:10px;padding:9px 2px;overflow-wrap:anywhere}
+.phtab b.u{color:var(--cyan)}.phtab b.g{color:var(--lime)}.phtab b.t{color:var(--pink)}
 
 /* навігація */
 nav{position:fixed;bottom:0;left:0;right:0;background:rgba(8,6,18,.94);border-top:1px solid var(--pink);box-shadow:0 0 16px rgba(255,43,214,.4);display:flex;padding-bottom:env(safe-area-inset-bottom)}
@@ -549,12 +572,18 @@ nav button[aria-selected="true"]{color:var(--pink);border-top-color:var(--pink);
 <body>
 <header>
   <h1>Моя зміна</h1>
-  <p>Кілометраж, чистий заробіток після податку і пального</p>
+  <p>Uber і Glovo після VAT та ZUS, пальне й кілометраж</p>
 </header>
 
 <main>
   <!-- ЗМІНА -->
   <section class="view active" id="view-shift">
+    <div class="hero">
+      <small>Netto з Uber + Glovo (до пального)</small>
+      <div class="hero-n" id="hero-n">—</div>
+      <div class="hero-s" id="hero-s"></div>
+      <div class="hero-f" id="hero-f"></div>
+    </div>
     <div class="editbar" id="edit-banner" hidden>
       <span>✏️ Редагування зміни <b id="edit-date"></b></span>
       <button id="edit-cancel" type="button">Скасувати</button>
@@ -599,9 +628,15 @@ nav button[aria-selected="true"]{color:var(--pink);border-top-color:var(--pink);
         </div>
       </div>
 
-      <div class="field" style="margin-bottom:0">
-        <label for="gross">Сума брудними, zł</label>
-        <input type="number" id="gross" inputmode="decimal" step="0.01" placeholder="напр. 420">
+      <div class="row">
+        <div class="field" style="margin-bottom:0">
+          <label for="uber">Uber netto, zł</label>
+          <input type="number" id="uber" inputmode="decimal" step="0.01" placeholder="напр. 300">
+        </div>
+        <div class="field" style="margin-bottom:0">
+          <label for="glovo">Glovo netto, zł</label>
+          <input type="number" id="glovo" inputmode="decimal" step="0.01" placeholder="напр. 120">
+        </div>
       </div>
     </div>
 
@@ -609,13 +644,30 @@ nav button[aria-selected="true"]{color:var(--pink);border-top-color:var(--pink);
       <h2>Звіт за зміну</h2>
       <div class="meta"><span>Пройдено</span><b id="r-km">—</b></div>
       <div class="meta"><span>Тривалість</span><b id="r-hours">—</b></div>
+
+      <div class="grp u">
+        <h3>Uber</h3>
+        <div class="meta"><span>Netto</span><b id="r-u-n">—</b></div>
+        <div class="meta minus"><span id="r-u-vat-l">VAT</span><b id="r-u-vat">—</b></div>
+        <div class="meta minus"><span id="r-u-zus-l">ZUS</span><b id="r-u-zus">—</b></div>
+        <div class="meta key"><span>Uber чистими</span><b id="r-u-a">—</b></div>
+        <div class="ph" id="r-u-ph"></div>
+      </div>
+
+      <div class="grp g">
+        <h3>Glovo</h3>
+        <div class="meta"><span>Netto</span><b id="r-g-n">—</b></div>
+        <div class="meta minus"><span id="r-g-vat-l">VAT</span><b id="r-g-vat">—</b></div>
+        <div class="meta minus"><span id="r-g-zus-l">ZUS</span><b id="r-g-zus">—</b></div>
+        <div class="meta key"><span>Glovo чистими</span><b id="r-g-a">—</b></div>
+        <div class="ph" id="r-g-ph"></div>
+      </div>
+
+      <div class="grp">
+        <div class="meta minus"><span id="r-fuel-l">Пальне</span><b id="r-fuel">—</b></div>
+      </div>
       <hr class="sep">
-      <div class="meta"><span>Брудними</span><b id="r-gross">—</b></div>
-      <div class="meta minus"><span id="r-tax-l">Податок</span><b id="r-tax">—</b></div>
-      <div class="meta"><span>Після податку</span><b id="r-aftertax">—</b></div>
-      <div class="meta minus"><span id="r-fuel-l">Пальне</span><b id="r-fuel">—</b></div>
-      <hr class="sep">
-      <div class="total"><span>Чистими</span><b id="r-net">—</b></div>
+      <div class="total"><span>Разом чистими</span><b id="r-net">—</b></div>
       <div class="sub" id="r-perhour"></div>
     </div>
 
@@ -625,6 +677,12 @@ nav button[aria-selected="true"]{color:var(--pink);border-top-color:var(--pink);
 
   <!-- ІСТОРІЯ -->
   <section class="view" id="view-history">
+    <div class="hero plain">
+      <small>Netto з Uber + Glovo за період (до пального)</small>
+      <div class="hero-n" id="h-hero-n">—</div>
+      <div class="hero-s" id="h-hero-s"></div>
+      <div class="hero-f" id="h-hero-f"></div>
+    </div>
     <div class="useg" id="h-seg" role="group" aria-label="Період">
       <button data-u="day">День</button>
       <button data-u="week">Тиждень</button>
@@ -638,24 +696,25 @@ nav button[aria-selected="true"]{color:var(--pink);border-top-color:var(--pink);
     <div class="totals">
       <div><small>Км</small><b id="t-km">0</b></div>
       <div><small>Годин</small><b id="t-h">0</b></div>
-      <div><small>Чистими</small><b id="t-net">0</b></div>
+      <div><small>Разом чистими</small><b id="t-net">0</b></div>
     </div>
     <div class="receipt">
       <h2>Підсумок періоду</h2>
       <div class="meta"><span>Змін</span><b id="s-n">—</b></div>
-      <div class="meta"><span>Брудними</span><b id="s-g">—</b></div>
-      <div class="meta minus"><span>Податок</span><b id="s-tax">—</b></div>
+      <div class="meta"><span>Uber чистими</span><b id="s-u">—</b></div>
+      <div class="meta"><span>Glovo чистими</span><b id="s-g">—</b></div>
       <div class="meta minus"><span>Пальне</span><b id="s-fuel">—</b></div>
       <hr class="sep">
-      <div class="meta"><span>Чистими</span><b id="s-net">—</b></div>
-      <div class="meta"><span>Чистими в середньому за зміну</span><b id="s-avg">—</b></div>
+      <div class="meta"><span>Разом чистими</span><b id="s-net">—</b></div>
+      <div class="meta"><span>Разом у середньому за зміну</span><b id="s-avg">—</b></div>
     </div>
     <div class="card phcard">
       <h2>Чистими за годину</h2>
-      <div class="phrow">
-        <div><small>День</small><b id="ph-day">—</b></div>
-        <div><small>Тиждень</small><b id="ph-week">—</b></div>
-        <div><small>Місяць</small><b id="ph-month">—</b></div>
+      <div class="phtab">
+        <span></span><small>День</small><small>Тиждень</small><small>Місяць</small>
+        <span class="lab u">Uber</span><b class="u" id="ph-u-day">—</b><b class="u" id="ph-u-week">—</b><b class="u" id="ph-u-month">—</b>
+        <span class="lab g">Glovo</span><b class="g" id="ph-g-day">—</b><b class="g" id="ph-g-week">—</b><b class="g" id="ph-g-month">—</b>
+        <span class="lab t">Разом</span><b class="t" id="ph-t-day">—</b><b class="t" id="ph-t-week">—</b><b class="t" id="ph-t-month">—</b>
       </div>
       <p class="note" id="ph-note"></p>
     </div>
@@ -665,6 +724,48 @@ nav button[aria-selected="true"]{color:var(--pink);border-top-color:var(--pink);
 
   <!-- НАЛАШТУВАННЯ -->
   <section class="view" id="view-settings">
+    <div class="card">
+      <h2>Uber <span class="apptag u">податки</span></h2>
+      <div class="row">
+        <div class="field" style="margin-bottom:0">
+          <label for="uVat">VAT, %</label>
+          <input type="number" id="uVat" inputmode="decimal" step="0.01" placeholder="19">
+        </div>
+        <div class="field" style="margin-bottom:0">
+          <label for="uZus">ZUS, %</label>
+          <input type="number" id="uZus" inputmode="decimal" step="0.01" placeholder="27.77">
+        </div>
+      </div>
+      <p class="note">Спочатку з netto віднімається VAT, потім від залишку віднімається ZUS.</p>
+    </div>
+
+    <div class="card">
+      <h2>Glovo <span class="apptag g">податки</span></h2>
+      <div class="row">
+        <div class="field" style="margin-bottom:0">
+          <label for="gVat">VAT, %</label>
+          <input type="number" id="gVat" inputmode="decimal" step="0.01" placeholder="19">
+        </div>
+        <div class="field" style="margin-bottom:0">
+          <label for="gZus">ZUS, %</label>
+          <input type="number" id="gZus" inputmode="decimal" step="0.01" placeholder="27.77">
+        </div>
+      </div>
+      <p class="note">Та сама логіка: netto − VAT, далі залишок − ZUS.</p>
+    </div>
+
+    <div class="card">
+      <h2>Пальне</h2>
+      <div class="field">
+        <label for="price">Ціна пального, zł за літр</label>
+        <input type="number" id="price" inputmode="decimal" step="0.01" placeholder="напр. 6.20">
+      </div>
+      <div class="field" style="margin-bottom:0">
+        <label for="cons">Середня витрата, л на 100 км</label>
+        <input type="number" id="cons" inputmode="decimal" step="0.1" placeholder="напр. 6.5">
+      </div>
+    </div>
+
     <div class="card">
       <h2>Розпізнавання одометра</h2>
       <div class="field">
@@ -676,22 +777,6 @@ nav button[aria-selected="true"]{color:var(--pink);border-top-color:var(--pink);
         <input type="text" id="model" placeholder="порожньо = модель з налаштувань додатка" autocapitalize="off" autocorrect="off">
       </div>
       <p class="note">Якщо залишити поля порожніми, береться ключ і модель Gemini з основних налаштувань додатка. Ключ зберігається лише в цьому браузері й надсилається тільки в Google для розпізнавання фото.</p>
-    </div>
-
-    <div class="card">
-      <h2>Гроші й пальне</h2>
-      <div class="field">
-        <label for="price">Ціна пального, zł за літр</label>
-        <input type="number" id="price" inputmode="decimal" step="0.01" placeholder="напр. 6.20">
-      </div>
-      <div class="field">
-        <label for="cons">Середня витрата, л на 100 км</label>
-        <input type="number" id="cons" inputmode="decimal" step="0.1" placeholder="напр. 6.5">
-      </div>
-      <div class="field" style="margin-bottom:0">
-        <label for="tax">Податок, %</label>
-        <input type="number" id="tax" inputmode="decimal" step="0.1" placeholder="28">
-      </div>
     </div>
     <div class="hint ok" id="saved-hint"></div>
   </section>
@@ -713,7 +798,7 @@ nav button[aria-selected="true"]{color:var(--pink);border-top-color:var(--pink);
   };
   const $ = id => document.getElementById(id);
 
-  const defaults = { apiKey:'', model:'', price:'', cons:'', tax:'28' };
+  const defaults = { apiKey:'', model:'', price:'', cons:'', uVat:'19', uZus:'27.77', gVat:'19', gZus:'27.77' };
   let settings = { ...defaults, ...JSON.parse(store.get('gz_settings') || '{}') };
   if (/^gemini-2\./.test(settings.model || '')) settings.model = ''; // застарілі моделі: беремо модель основного додатка
   let shifts = JSON.parse(store.get('gz_shifts') || '[]');
@@ -726,6 +811,17 @@ nav button[aria-selected="true"]{color:var(--pink);border-top-color:var(--pink);
   const zl = n => (n < 0 ? '−' : '') + nf(Math.abs(n)) + ' zł';
   const num = id => { const v = parseFloat(String($(id).value).replace(',', '.')); return isNaN(v) ? null : v; };
   const hm = min => `${Math.floor(min/60)} год ${String(min%60).padStart(2,'0')} хв`;
+  const pc = x => String(Math.round(x * 100) / 100).replace('.', ',');
+  const rateOf = k => parseFloat(String(settings[k]).replace(',', '.')) || 0;
+
+  // netto → мінус VAT → від залишку мінус ZUS
+  function taxes(n, vatP, zusP){
+    const vat = n * vatP / 100, rest = n - vat, zus = rest * zusP / 100;
+    return { vat, zus, after: rest - zus };
+  }
+  // чисті гроші зі старих записів (до розділення на Uber/Glovo) вважаємо Glovo
+  const uOf = s => s.uA || 0;
+  const gOf = s => s.gA != null ? s.gA : (s.after || 0);
 
   // ---------- вкладки ----------
   document.querySelectorAll('nav button').forEach(b => b.addEventListener('click', () => {
@@ -737,7 +833,7 @@ nav button[aria-selected="true"]{color:var(--pink);border-top-color:var(--pink);
   }));
 
   // ---------- налаштування ----------
-  ['apiKey','model','price','cons','tax'].forEach(k => {
+  ['apiKey','model','price','cons','uVat','uZus','gVat','gZus'].forEach(k => {
     $(k).value = settings[k] ?? '';
     $(k).addEventListener('input', () => {
       settings[k] = $(k).value.trim();
@@ -753,14 +849,35 @@ nav button[aria-selected="true"]{color:var(--pink);border-top-color:var(--pink);
   const lastEnd = shifts.length ? shifts[0].kmEnd : null;
   if (lastEnd != null) { $('kmStart').value = lastEnd; $('hint-kmStart').textContent = 'Підставлено кінець попередньої зміни'; }
 
-  ['date','kmStart','kmEnd','tStart','tEnd','gross'].forEach(id => $(id).addEventListener('input', calc));
+  ['date','kmStart','kmEnd','tStart','tEnd','uber','glovo'].forEach(id => $(id).addEventListener('input', calc));
+
+  // заповнює блок одного додатка в чеку, повертає розрахунок або null
+  function fillApp(p, n, vatP, zusP, mins){
+    $(`r-${p}-vat-l`).textContent = `VAT ${pc(vatP)}%`;
+    $(`r-${p}-zus-l`).textContent = `ZUS ${pc(zusP)}% (від залишку)`;
+    if (n == null) {
+      ['n','vat','zus','a'].forEach(x => $(`r-${p}-${x}`).textContent = '—');
+      $(`r-${p}-ph`).textContent = '';
+      return null;
+    }
+    const t = taxes(n, vatP, zusP);
+    $(`r-${p}-n`).textContent = zl(n);
+    $(`r-${p}-vat`).textContent = '−' + nf(t.vat) + ' zł';
+    $(`r-${p}-zus`).textContent = '−' + nf(t.zus) + ' zł';
+    $(`r-${p}-a`).textContent = zl(t.after);
+    $(`r-${p}-ph`).textContent = mins ? `${nf(t.after / (mins/60))} zł чистими за годину` : '';
+    return t;
+  }
 
   function calc(){
-    const ks = num('kmStart'), ke = num('kmEnd'), g = num('gross');
+    const ks = num('kmStart'), ke = num('kmEnd'), u = num('uber'), g = num('glovo');
     const ts = $('tStart').value, te = $('tEnd').value;
-    const taxP = editSrc ? (editSrc.taxP || 0) : (parseFloat(settings.tax) || 0);
-    const price = editSrc ? (editSrc.price || 0) : (parseFloat(String(settings.price).replace(',', '.')) || 0);
-    const cons = editSrc ? (editSrc.cons || 0) : (parseFloat(String(settings.cons).replace(',', '.')) || 0);
+    const S = editSrc || {};
+    const pick = (v, k) => v != null ? v : rateOf(k);
+    const uVatP = pick(S.uVatP, 'uVat'), uZusP = pick(S.uZusP, 'uZus');
+    const gVatP = pick(S.gVatP, 'gVat'), gZusP = pick(S.gZusP, 'gZus');
+    const price = S.price != null ? S.price : rateOf('price');
+    const cons = S.cons != null ? S.cons : rateOf('cons');
 
     const km = (ks != null && ke != null) ? ke - ks : null;
     let mins = null;
@@ -768,31 +885,44 @@ nav button[aria-selected="true"]{color:var(--pink);border-top-color:var(--pink);
 
     $('r-km').textContent = km != null ? nf(km, 1) + ' км' : '—';
     $('r-hours').textContent = mins != null ? hm(mins) : '—';
-    $('r-gross').textContent = g != null ? zl(g) : '—';
-    $('r-tax-l').textContent = `Податок ${nf(taxP, taxP % 1 ? 1 : 0)}%`;
     $('r-fuel-l').textContent = cons && price ? `Пальне (${nf(cons,1)} л/100 км × ${nf(price)} zł)` : 'Пальне';
+
+    const tU = fillApp('u', u, uVatP, uZusP, mins);
+    const tG = fillApp('g', g, gVatP, gZusP, mins);
 
     $('hint-kmEnd').classList.remove('err');
     if (km != null && km < 0) { $('hint-kmEnd').textContent = 'Кінець менший за початок — перевір цифри'; $('hint-kmEnd').classList.add('err'); }
 
     let res = null;
-    if (g != null && km != null && km >= 0) {
-      const tax = g * taxP / 100, after = g - tax;
+    if (km != null && km >= 0 && (tU || tG)) {
+      const U = tU || { vat:0, zus:0, after:0 }, G = tG || { vat:0, zus:0, after:0 };
       const fuel = km * cons / 100 * price;
-      res = { tax, after, fuel, net: after - fuel };
-      $('r-tax').textContent = '−' + nf(tax) + ' zł';
-      $('r-aftertax').textContent = zl(after);
+      res = { uN: u || 0, uV: U.vat, uZ: U.zus, uA: U.after,
+              gN: g || 0, gV: G.vat, gZ: G.zus, gA: G.after,
+              fuel, net: U.after + G.after - fuel };
       $('r-fuel').textContent = '−' + nf(fuel) + ' zł';
       $('r-net').textContent = zl(res.net);
       $('r-net').classList.toggle('neg', res.net < 0);
-      $('r-perhour').textContent = mins ? `${nf(res.net / (mins/60))} zł чистими за годину` : '';
+      $('r-perhour').textContent = mins ? `${nf(res.net / (mins/60))} zł разом за годину (після пального)` : '';
     } else {
-      ['r-tax','r-aftertax','r-fuel','r-net'].forEach(i => $(i).textContent = '—');
+      $('r-fuel').textContent = (km != null && km >= 0) ? '−' + nf(km * cons / 100 * price) + ' zł' : '—';
+      $('r-net').textContent = '—';
       $('r-net').classList.remove('neg');
       $('r-perhour').textContent = '';
     }
+    // велика сума зверху: Uber чистими + Glovo чистими (до пального)
+    const hn = $('hero-n');
+    if (tU || tG) {
+      const sum = (tU ? tU.after : 0) + (tG ? tG.after : 0);
+      hn.textContent = zl(sum);
+      hn.classList.toggle('neg', sum < 0);
+      $('hero-s').textContent = `Uber ${zl(tU ? tU.after : 0)} · Glovo ${zl(tG ? tG.after : 0)}`;
+    } else {
+      hn.textContent = '—'; hn.classList.remove('neg'); $('hero-s').textContent = '';
+    }
+    $('hero-f').textContent = (km != null && km >= 0) ? `Витрачено на пальне: −${nf(km * cons / 100 * price)} zł` : '';
     $('save').disabled = !res || mins == null;
-    calc.last = res ? { km, mins, g, taxP, price, cons, ...res } : null;
+    calc.last = res ? { km, mins, uVatP, uZusP, gVatP, gZusP, price, cons, ...res } : null;
   }
 
   // ---------- редагування збереженої зміни ----------
@@ -816,7 +946,9 @@ nav button[aria-selected="true"]{color:var(--pink);border-top-color:var(--pink);
     $('kmEnd').value = s.kmEnd ?? '';
     $('tStart').value = s.tStart || '';
     $('tEnd').value = s.tEnd || '';
-    $('gross').value = s.g ?? '';
+    // старі записи мали одну суму «брудними» — показуємо її в Glovo
+    $('uber').value = s.uN ?? '';
+    $('glovo').value = s.gN ?? s.g ?? '';
     $('hint-kmStart').textContent = ''; $('hint-kmEnd').textContent = '';
     $('edit-date').textContent = fmtDate(s.date);
     setEditUI(); calc();
@@ -846,7 +978,7 @@ nav button[aria-selected="true"]{color:var(--pink);border-top-color:var(--pink);
   });
 
   function resetForm(nextStart){
-    ['kmStart','kmEnd','tStart','tEnd','gross'].forEach(i => $(i).value = '');
+    ['kmStart','kmEnd','tStart','tEnd','uber','glovo'].forEach(i => $(i).value = '');
     if (nextStart != null) { $('kmStart').value = nextStart; $('hint-kmStart').textContent = 'Підставлено кінець попередньої зміни'; }
     else $('hint-kmStart').textContent = '';
     $('hint-kmEnd').textContent = '';
@@ -877,13 +1009,16 @@ nav button[aria-selected="true"]{color:var(--pink);border-top-color:var(--pink);
   }
   function sumOf(r){
     const l = shifts.filter(s => s.date >= r.from && s.date <= r.to);
-    const o = { l, n: l.length, km: 0, mins: 0, g: 0, tax: 0, fuel: 0, net: 0 };
-    l.forEach(s => { o.km += s.km; o.mins += s.mins; o.g += s.g; o.tax += s.tax; o.fuel += s.fuel; o.net += s.net; });
-    o.ph = o.mins ? o.net / (o.mins/60) : null;
+    const o = { l, n: l.length, km: 0, mins: 0, u: 0, g: 0, fuel: 0, net: 0 };
+    l.forEach(s => { o.km += s.km; o.mins += s.mins; o.u += uOf(s); o.g += gOf(s); o.fuel += s.fuel; o.net += s.net; });
+    const h = o.mins / 60;
+    o.phU = o.mins ? o.u / h : null;
+    o.phG = o.mins ? o.g / h : null;
+    o.phT = o.mins ? o.net / h : null;
     return o;
   }
   const dm = d => `${String(d.getDate()).padStart(2,'0')}.${String(d.getMonth()+1).padStart(2,'0')}`;
-  const perH = v => v == null ? '—' : nf(v) + ' zł/год';
+  const perH = v => v == null ? '—' : nf(v) + ' zł';
 
   function renderHistory(){
     document.querySelectorAll('#h-seg button').forEach(b => b.classList.toggle('on', b.dataset.u === hUnit));
@@ -896,31 +1031,41 @@ nav button[aria-selected="true"]{color:var(--pink);border-top-color:var(--pink);
     $('t-km').textContent = nf(S.km,0);
     $('t-h').textContent = nf(S.mins/60,1);
     $('t-net').textContent = nf(S.net,0) + ' zł';
+    const hs = S.u + S.g, hh = $('h-hero-n');
+    hh.textContent = S.n ? zl(hs) : '—';
+    hh.classList.toggle('neg', hs < 0);
+    $('h-hero-s').textContent = S.n ? `Uber ${zl(S.u)} · Glovo ${zl(S.g)}` : '';
+    $('h-hero-f').textContent = S.n ? `Витрачено на пальне: −${nf(S.fuel)} zł` : '';
     $('s-n').textContent = S.n;
+    $('s-u').textContent = zl(S.u);
     $('s-g').textContent = zl(S.g);
-    $('s-tax').textContent = S.n ? '−' + nf(S.tax) + ' zł' : '—';
     $('s-fuel').textContent = S.n ? '−' + nf(S.fuel) + ' zł' : '—';
     $('s-net').textContent = zl(S.net);
     $('s-avg').textContent = S.n ? zl(S.net / S.n) : '—';
 
-    const pd = rangeAt('day', anchor), pw = rangeAt('week', anchor), pm = rangeAt('month', anchor);
-    $('ph-day').textContent = perH(sumOf(pd).ph);
-    $('ph-week').textContent = perH(sumOf(pw).ph);
-    $('ph-month').textContent = perH(sumOf(pm).ph);
-    $('ph-note').textContent = 'Чистий заробіток (після податку й пального) на годину роботи. Рахується для обраного періоду: ' + $('h-label').textContent + '.';
+    const P = { day: sumOf(rangeAt('day', anchor)), week: sumOf(rangeAt('week', anchor)), month: sumOf(rangeAt('month', anchor)) };
+    ['day','week','month'].forEach(k => {
+      $('ph-u-' + k).textContent = perH(P[k].phU);
+      $('ph-g-' + k).textContent = perH(P[k].phG);
+      $('ph-t-' + k).textContent = perH(P[k].phT);
+    });
+    $('ph-note').textContent = 'Чисті гроші після VAT і ZUS на годину на лінії (кожен додаток рахується за весь час зміни). «Разом» — Uber + Glovo мінус пальне. Період: ' + $('h-label').textContent + '.';
 
     const list = $('list');
     if (!S.l.length) {
       list.innerHTML = '<div class="empty">' + (shifts.length ? 'За цей період змін немає.' : 'Збережених змін ще немає.<br>Заповни форму на вкладці «Зміна» і збережи її.') + '</div>';
     } else {
-      list.innerHTML = S.l.map(s => `
+      list.innerHTML = S.l.map(s => {
+        const h = s.mins ? s.mins / 60 : 0;
+        return `
         <div class="item">
           <div class="item-top"><span>${fmtDate(s.date)}</span><b>${zl(s.net)}</b></div>
-          <div class="item-sub">${nf(s.km,1)} км · ${hm(s.mins)} · брудними ${zl(s.g)}</div>
-          <div class="item-sub">${s.tStart}–${s.tEnd} · податок ${nf(s.tax)} zł · пальне ${nf(s.fuel)} zł</div>
-          <div class="item-sub" style="color:var(--cyan)">${s.mins ? nf(s.net / (s.mins/60)) + ' zł чистими за годину' : ''}</div>
+          <div class="item-sub">${nf(s.km,1)} км · ${hm(s.mins)} · ${s.tStart}–${s.tEnd}</div>
+          <div class="item-sub">Uber ${zl(uOf(s))} · Glovo ${zl(gOf(s))} · пальне −${nf(s.fuel)} zł</div>
+          <div class="item-sub" style="color:var(--cyan)">${h ? 'Uber ' + nf(uOf(s)/h) + ' · Glovo ' + nf(gOf(s)/h) + ' · разом ' + nf(s.net/h) + ' zł/год' : ''}</div>
           <div class="item-act"><button class="edt" data-id="${s.id}">Редагувати</button><button class="del" data-id="${s.id}">Видалити</button></div>
-        </div>`).join('');
+        </div>`;
+      }).join('');
     }
   }
   $('h-seg').addEventListener('click', e => {
@@ -944,8 +1089,9 @@ nav button[aria-selected="true"]{color:var(--pink);border-top-color:var(--pink);
 
   $('csv').addEventListener('click', () => {
     if (!shifts.length) return;
-    const head = ['Дата','Початок','Кінець','Км старт','Км кінець','Км','Хвилин','Брудними','Податок','Пальне','Чистими'];
-    const rows = shifts.map(s => [s.date,s.tStart,s.tEnd,s.kmStart,s.kmEnd,s.km.toFixed(1),s.mins,s.g.toFixed(2),s.tax.toFixed(2),s.fuel.toFixed(2),s.net.toFixed(2)].join(';'));
+    const head = ['Дата','Початок','Кінець','Км старт','Км кінець','Км','Хвилин','Uber netto','Uber чистими','Glovo netto','Glovo чистими','Пальне','Разом чистими'];
+    const rows = shifts.map(s => [s.date,s.tStart,s.tEnd,s.kmStart,s.kmEnd,s.km.toFixed(1),s.mins,
+      (s.uN || 0).toFixed(2), uOf(s).toFixed(2), (s.gN != null ? s.gN : (s.g || 0)).toFixed(2), gOf(s).toFixed(2), s.fuel.toFixed(2), s.net.toFixed(2)].join(';'));
     const blob = new Blob(['\ufeff' + [head.join(';'), ...rows].join('\n')], { type:'text/csv;charset=utf-8' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'glovo-zminy.csv'; a.click();
   });
@@ -1016,10 +1162,10 @@ nav button[aria-selected="true"]{color:var(--pink);border-top-color:var(--pink);
 
   calc();
 })();
-<\/script>
+</script>
 </body>
 </html>
-</script>
+
 
 <!-- Вбудований застосунок «Grafik praca» (відкривається у вкладці «Робота»).
      Закриваючий тег script всередині записано як <\/script> і відновлюється при запуску. -->
