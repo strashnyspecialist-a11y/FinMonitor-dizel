@@ -440,7 +440,6 @@ h2:first-child{margin-top:0}
 
 <!-- Вбудований застосунок «Glovo — облік зміни» (відкривається кнопкою Glovo на головній).
      Закриваючий тег script всередині записано як <\/script> і відновлюється при запуску. -->
-<!DOCTYPE html>
 <html lang="uk">
 <head>
 <meta charset="UTF-8">
@@ -1189,15 +1188,6 @@ nav button[aria-selected="true"]{color:var(--pink);border-top-color:var(--pink);
   calc();
 })();
 </script>
-
-<!-- Запасний запуск: якщо HTML вставлено через innerHTML, <script> вище не виконується,
-     а цей onerror спрацює й запустить копію скрипта. -->
-<img alt="" width="1" height="1" style="position:absolute;opacity:0;pointer-events:none"
-     src="data:image/png;base64,AAAA"
-     onerror="if(!window.__gzStarted){var o=document.getElementById('gz-code'),s=document.createElement('script');s.textContent=o.textContent;(document.body||document.documentElement).appendChild(s);}this.remove();">
-</body>
-</html>
-
 
 <!-- Вбудований застосунок «Grafik praca» (відкривається у вкладці «Робота»).
      Закриваючий тег script всередині записано як <\/script> і відновлюється при запуску. -->
