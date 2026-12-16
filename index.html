@@ -460,7 +460,8 @@ h2:first-child{margin-top:0}
     <div class="btns">
       <button class="btn" id="sCsv">Експорт витрат у CSV</button>
       <button class="btn" id="sCsvF">Експорт пального у CSV</button>
-      <button class="btn danger" id="sClear">Видалити витрати й заправки</button>
+      <button class="btn danger" id="sClear">Видалити витрати</button>
+      <button class="btn danger" id="sClearF">Видалити заправки</button>
     </div>
   </div>
 </section>
@@ -2500,8 +2501,12 @@ $('#sCsvF').onclick=()=>{
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='palyvo.csv';a.click();
 };
 $('#sClear').onclick=()=>{
-  if(!tx.length&&!fuel.length)return;
-  if(confirm('Видалити всі операції та заправки (разом із сервером)? Це не можна скасувати.')){tx=[];fuel=[];saveTx();saveFuel();renderAll();toast('Усі дані видалено')}
+  if(!tx.some(t=>t.type==='expense'))return toast('Немає витрат для видалення',true);
+  if(confirm('Видалити всі витрати (разом із сервером)? Доходи й заправки залишаться. Це не можна скасувати.')){tx=tx.filter(t=>t.type!=='expense');saveTx();renderAll();toast('Витрати видалено')}
+};
+$('#sClearF').onclick=()=>{
+  if(!fuel.length)return toast('Немає заправок для видалення',true);
+  if(confirm('Видалити всі заправки (разом із сервером)? Витрати й доходи залишаться. Це не можна скасувати.')){fuel=[];saveFuel();renderAll();toast('Заправки видалено')}
 };
 
 /* ---------- Gemini ---------- */
