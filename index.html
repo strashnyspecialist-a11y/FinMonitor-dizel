@@ -302,6 +302,7 @@ h2:first-child{margin-top:0}
     <button class="tile" data-page="fuel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M3 21h12M14 9h2.5a1.5 1.5 0 0 1 1.5 1.5V16a1.5 1.5 0 0 0 3 0V8l-3-3M7 8h4"/></svg>Пальне</button>
     <button class="tile" data-page="train"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>Тренування</button>
     <button class="tile" data-page="rem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>Нагадування</button>
+    <button class="tile" data-page="news"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8M15 18h-5M10 6h8v4h-8V6Z"/></svg>Новини</button>
     <button class="tile" data-page="set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Налаштування</button>
   </nav>
 </main>
@@ -361,6 +362,46 @@ h2:first-child{margin-top:0}
     <div id="remWarn"></div>
     <div class="btns" style="margin-bottom:8px"><button class="btn main" id="remAdd">＋ Додати</button><button class="btn" id="remVoice">Голосом</button></div>
     <div id="remList"></div>
+  </div>
+</section>
+<section class="page" id="p-news">
+  <div class="pg-h"><button class="back" data-back aria-label="Назад"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg></button><h1>Новини та погода</h1></div>
+  <div class="pg">
+    <h2>Новини за темою</h2>
+    <p class="sub">Вкажіть тему — AI знайде свіжі новини і надішле в Telegram заголовок + посилання на джерело.</p>
+    <label class="f"><span>Тема новин</span>
+      <input id="nTopic" type="text" placeholder="наприклад: Україна, AI, футбол, крипто">
+    </label>
+    <label class="f"><span>Періодичність</span>
+      <select id="nFreq">
+        <option value="1h">Кожну годину</option>
+        <option value="3h">Кожні 3 години</option>
+        <option value="6h">Кожні 6 годин</option>
+        <option value="12h">Двічі на день</option>
+        <option value="24h" selected>Раз на день (о 8:00)</option>
+      </select>
+    </label>
+    <div class="btns"><button class="btn main" id="nSave">Зберегти тему</button><button class="btn" id="nTest">Надіслати зараз</button></div>
+    <div id="nList" style="margin-top:14px"></div>
+
+    <h2>Погода</h2>
+    <p class="sub">Місто і країна — AI підготує прогноз на сьогодні й завтра і надішле в Telegram.</p>
+    <label class="f"><span>Місто</span>
+      <input id="wCity" type="text" placeholder="наприклад: Львів">
+    </label>
+    <label class="f"><span>Країна</span>
+      <input id="wCountry" type="text" placeholder="наприклад: Україна">
+    </label>
+    <label class="f"><span>Періодичність</span>
+      <select id="wFreq">
+        <option value="6h">Кожні 6 годин</option>
+        <option value="12h">Двічі на день</option>
+        <option value="24h" selected>Раз на день (о 7:00)</option>
+      </select>
+    </label>
+    <div class="btns"><button class="btn main" id="wSave">Зберегти погоду</button><button class="btn" id="wTest">Надіслати зараз</button></div>
+    <div id="wList" style="margin-top:14px"></div>
+    <p class="hint" style="margin-top:18px">Сповіщення надсилаються через Telegram (налаштуйте токен і chat ID у Налаштуваннях). AI використовує Gemini. Для надійної роботи відкривайте додаток час від часу — перевірка йде при відкритті та кожні 15 хв, поки вкладка активна.</p>
   </div>
 </section>
 <section class="page" id="p-set">
@@ -2107,7 +2148,7 @@ const store={
 let tx=JSON.parse(store.get('sp.tx')||'[]');
 let fuel=JSON.parse(store.get('sp.fuel')||'[]');
 let trainerData=JSON.parse(store.get('sp.trainer')||'null');
-let cfg=Object.assign({key:'',model:DEF_MODEL,cur:'UAH',split:true,aiConfirm:true,dayLimit:0,limitFrom:'',oilLast:null,oilInt:10000,payDay:1,sbUrl:'',sbKey:'',patrolHad:false},JSON.parse(store.get('sp.cfg')||'{}'));
+let cfg=Object.assign({key:'',model:DEF_MODEL,cur:'UAH',split:true,aiConfirm:true,dayLimit:0,limitFrom:'',oilLast:null,oilInt:10000,payDay:1,sbUrl:'',sbKey:'',patrolHad:false,tgTok:'',tgChat:''},JSON.parse(store.get('sp.cfg')||'{}'));
 /* застарілі моделі (2.x) вимкнено Google, переходимо на актуальну */
 if(/^gemini-2\./.test(cfg.model||'')||!cfg.model)cfg.model=DEF_MODEL;
 const meta=Object.assign({updatedAt:0,dirty:false},JSON.parse(store.get('sp.meta')||'{}'));
@@ -2354,7 +2395,7 @@ function renderAll(){renderHero();renderList();renderStats();renderFuel();render
 function openPage(n){
   if(n!=='timer')stopTimer();
   document.querySelectorAll('.page').forEach(p=>p.classList.toggle('open',p.id==='p-'+n));
-  $('#p-'+n).scrollTop=0;renderAll();if(n==='rem')loadRems();if(n==='train')openTrain();if(n==='work')openWork();if(n==='glovo')openGlovo();
+  $('#p-'+n).scrollTop=0;renderAll();if(n==='rem')loadRems();if(n==='train')openTrain();if(n==='work')openWork();if(n==='glovo')openGlovo();if(n==='news')renderNews();
 }
 function closePage(){stopTimer();document.querySelectorAll('.page').forEach(p=>p.classList.remove('open'));renderHero()}
 document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>openPage(b.dataset.page));
@@ -2421,6 +2462,7 @@ $('#tgSave').onclick=async()=>{
     if(!j.ok)throw new Error(j.description||'Telegram відхилив запит');
     const {error}=await sb.rpc('set_telegram',{p_token:t,p_chat:c});
     if(error)throw new Error(error.message);
+    cfg.tgTok=t;cfg.tgChat=c;saveCfg();
     $('#tgTok').value='';tgOk=true;renderTgStat();renderRems();toast('Telegram підключено');
   }catch(e){toast(tgErr(e),true)}
   b.disabled=false;
@@ -3528,6 +3570,163 @@ document.addEventListener('visibilitychange',async()=>{
   if(!document.hidden&&TM.run){try{if(navigator.wakeLock&&!TM.wl)TM.wl=await navigator.wakeLock.request('screen')}catch(e){}try{TM.ctx&&await TM.ctx.resume()}catch(e){}tmTick()}
 });
 tmLoad();
+
+/* ---------- Новини та погода (Telegram + Gemini) ---------- */
+let newsCfg=Object.assign({topics:[],weather:null},JSON.parse(store.get('sp.news')||'{}'));
+function saveNews(){store.set('sp.news',JSON.stringify(newsCfg))}
+const FREQ_MS={ '1h':36e5,'3h':108e5,'6h':216e5,'12h':432e5,'24h':864e5 };
+const FREQ_L={ '1h':'кожну годину','3h':'кожні 3 год','6h':'кожні 6 год','12h':'двічі на день','24h':'раз на день' };
+
+async function geminiText(prompt){
+  if(!cfg.key)throw new Error('Додайте API ключ Gemini у Налаштуваннях');
+  let r;
+  try{
+    r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(cfg.model)}:generateContent`,{
+      method:'POST',
+      headers:{'Content-Type':'application/json','x-goog-api-key':cfg.key},
+      body:JSON.stringify({
+        contents:[{role:'user',parts:[{text:prompt}]}],
+        generationConfig:{temperature:0.4}
+      })
+    });
+  }catch(e){throw new Error('Немає зв’язку з Gemini')}
+  const data=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(data.error?.message||('Помилка Gemini '+r.status));
+  const text=(data.candidates?.[0]?.content?.parts||[]).filter(p=>!p.thought).map(p=>p.text||'').join('').trim();
+  if(!text)throw new Error('Порожня відповідь Gemini');
+  return text;
+}
+
+async function sendTg(text){
+  const t=($('#tgTok')&&$('#tgTok').value.trim())||cfg.tgTok||'';
+  const c=($('#tgChat')&&$('#tgChat').value.trim())||cfg.tgChat||'';
+  if(!t||!c)throw new Error('Спочатку налаштуйте Telegram (токен і chat ID) у Налаштуваннях');
+  const j=await (await fetch(`https://api.telegram.org/bot${t}/sendMessage`,{
+    method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({chat_id:c,text,parse_mode:'HTML',disable_web_page_preview:false})
+  })).json();
+  if(!j.ok)throw new Error(j.description||'Помилка Telegram');
+  return true;
+}
+
+async function fetchNewsFor(topic){
+  const prompt=`Ти короткий новинний редактор. Тема: «${topic}».
+Знайди 1–3 найсвіжіші реальні новини за останні 24 години (якщо є).
+Для кожної дай:
+• короткий заголовок (1 рядок)
+• 1 речення суті
+• посилання на джерело (якщо знаєш реальний URL — дай його, інакше назву джерела)
+Формат відповіді (без зайвого):
+📌 <заголовок>
+<суть>
+🔗 <посилання або джерело>
+
+Якщо свіжих новин немає — скажи коротко «Свіжих новин за темою «${topic}» за останню добу не знайдено».`;
+  return geminiText(prompt);
+}
+
+async function fetchWeatherFor(city,country){
+  const prompt=`Ти метеоролог. Дай короткий прогноз погоди для міста ${city}, ${country}.
+Структура (українською, стисло):
+🌤 Сьогодні: температура (мін–макс), умови, вітер, опади.
+🌤 Завтра: температура (мін–макс), умови, вітер, опади.
+1–2 поради (що одягнути / на що звернути увагу).
+Без вступів і прощань.`;
+  return geminiText(prompt);
+}
+
+function renderNews(){
+  const list=$('#nList');
+  if(!newsCfg.topics.length)list.innerHTML='<div class="empty">Тем ще немає</div>';
+  else list.innerHTML=newsCfg.topics.map((t,i)=>`<div class="row" style="cursor:default">
+    <div><div class="what">${esc(t.topic)}</div><div class="cat">${FREQ_L[t.freq]||t.freq}${t.last?` · останнє: ${new Date(t.last).toLocaleString('uk-UA')}`:''}</div></div>
+    <button class="btn danger" data-ndel="${i}" style="padding:8px 12px">Видалити</button>
+  </div>`).join('');
+  const wl=$('#wList');
+  if(!newsCfg.weather)wl.innerHTML='<div class="empty">Погоду ще не налаштовано</div>';
+  else {
+    const w=newsCfg.weather;
+    wl.innerHTML=`<div class="row" style="cursor:default"><div><div class="what">${esc(w.city)}, ${esc(w.country)}</div><div class="cat">${FREQ_L[w.freq]||w.freq}${w.last?` · останнє: ${new Date(w.last).toLocaleString('uk-UA')}`:''}</div></div>
+    <button class="btn danger" id="wDel" style="padding:8px 12px">Видалити</button></div>`;
+    $('#wDel').onclick=()=>{newsCfg.weather=null;saveNews();renderNews();toast('Погоду вимкнено')};
+  }
+  list.querySelectorAll('[data-ndel]').forEach(b=>b.onclick=()=>{
+    newsCfg.topics.splice(+b.dataset.ndel,1);saveNews();renderNews();toast('Тему видалено');
+  });
+}
+
+$('#nSave').onclick=()=>{
+  const topic=$('#nTopic').value.trim();
+  if(!topic)return toast('Вкажіть тему',true);
+  if(!cfg.key)return toast('Додайте API ключ Gemini у Налаштуваннях',true);
+  const freq=$('#nFreq').value;
+  const ex=newsCfg.topics.find(t=>t.topic.toLowerCase()===topic.toLowerCase());
+  if(ex){ex.freq=freq;ex.last=0}else newsCfg.topics.push({topic,freq,last:0});
+  saveNews();renderNews();toast('Тему збережено');$('#nTopic').value='';
+};
+$('#nTest').onclick=async()=>{
+  const topic=$('#nTopic').value.trim()||(newsCfg.topics[0]&&newsCfg.topics[0].topic);
+  if(!topic)return toast('Вкажіть тему або збережіть спочатку',true);
+  try{
+    toast('Шукаю новини…');
+    const text=await fetchNewsFor(topic);
+    await sendTg(`📰 <b>Новини: ${topic}</b>\n\n${text}`);
+    toast('Надіслано в Telegram');
+  }catch(e){toast(e.message,true)}
+};
+$('#wSave').onclick=()=>{
+  const city=$('#wCity').value.trim(),country=$('#wCountry').value.trim()||'Україна';
+  if(!city)return toast('Вкажіть місто',true);
+  if(!cfg.key)return toast('Додайте API ключ Gemini у Налаштуваннях',true);
+  newsCfg.weather={city,country,freq:$('#wFreq').value,last:0};
+  saveNews();renderNews();toast('Погоду збережено');
+};
+$('#wTest').onclick=async()=>{
+  const w=newsCfg.weather;
+  const city=$('#wCity').value.trim()||(w&&w.city);
+  const country=$('#wCountry').value.trim()||(w&&w.country)||'Україна';
+  if(!city)return toast('Вкажіть місто',true);
+  try{
+    toast('Отримую прогноз…');
+    const text=await fetchWeatherFor(city,country);
+    await sendTg(`🌤 <b>Погода: ${city}, ${country}</b>\n\n${text}`);
+    toast('Надіслано в Telegram');
+  }catch(e){toast(e.message,true)}
+};
+
+async function checkNewsAndWeather(){
+  if(!cfg.key)return;
+  const now=Date.now();
+  let sent=false;
+  for(const t of newsCfg.topics){
+    const ms=FREQ_MS[t.freq]||864e5;
+    if(now-(t.last||0)<ms*0.9)continue;
+    try{
+      const text=await fetchNewsFor(t.topic);
+      await sendTg(`📰 <b>Новини: ${t.topic}</b>\n\n${text}`);
+      t.last=now;sent=true;
+    }catch(e){console.warn('news',e)}
+  }
+  if(newsCfg.weather){
+    const w=newsCfg.weather,ms=FREQ_MS[w.freq]||864e5;
+    if(now-(w.last||0)>=ms*0.9){
+      try{
+        const text=await fetchWeatherFor(w.city,w.country);
+        await sendTg(`🌤 <b>Погода: ${w.city}, ${w.country}</b>\n\n${text}`);
+        w.last=now;sent=true;
+      }catch(e){console.warn('weather',e)}
+    }
+  }
+  if(sent)saveNews();
+}
+let newsTimer=null;
+function scheduleNewsCheck(){
+  clearInterval(newsTimer);
+  newsTimer=setInterval(checkNewsAndWeather,15*60*1000);
+  setTimeout(checkNewsAndWeather,8000);
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(checkNewsAndWeather,2000)});
+scheduleNewsCheck();
 
 /* ---------- currencies ---------- */
 function fillCur(){
