@@ -3777,6 +3777,22 @@ fillCur();initSb();loadSettings();renderAll();
 store.set('sp.cfg',JSON.stringify(cfg));
 patrolSchedule(); /* при кожному відкритті додаток сам поновлює розклад обходів на 14 днів уперед */
 
+/* Apple Pay через «Команди»: ?pay=СУМА&shop=МАГАЗИН додає витрату */
+(async()=>{
+  const q=new URLSearchParams(location.search);
+  if(!q.has('pay'))return;
+  let a=String(q.get('pay')).replace(/[^\d.,]/g,'').replace(/^[.,]+|[.,]+$/g,'');
+  const i=Math.max(a.lastIndexOf(','),a.lastIndexOf('.'));
+  if(i>=0&&a.length-i-1<=2)a=a.slice(0,i).replace(/[.,]/g,'')+'.'+a.slice(i+1);else a=a.replace(/[.,]/g,'');
+  const amount=Math.round(parseFloat(a)*100)/100;
+  const note=String(q.get('shop')||'Apple Pay').slice(0,120);
+  history.replaceState(null,'',location.pathname); /* щоб оновлення сторінки не додало двічі */
+  if(!(amount>0))return toast('Apple Pay: не вдалося прочитати суму',true);
+  if(srvOn())await pull(); /* спочатку свіжі дані з хмари */
+  tx.push({id:uid(),type:'expense',amount,category:'Інше',note,date:today()});
+  saveTx();renderAll();toast('Apple Pay: −'+money(amount)+' · '+note);
+})();
+
 /* посилання автоматизації ?checkin=1 відкриває «Роботу» й відмічає зміну */
 if(/[?&]checkin(=|&|$)/.test(location.search)||location.hash==='#checkin')openPage('work');
 </script>
