@@ -253,6 +253,15 @@ h2:first-child{margin-top:0}
 }
 .toast.err{border-color:rgba(255,77,109,.6);color:var(--r)}
 .toast.show{opacity:1;transform:translate(-50%,0)}
+.paid{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;background:#34f08c;color:#04210f;cursor:pointer;overflow-y:auto;animation:paidIn .25s ease-out}
+.paid-t{font-size:clamp(40px,13vw,64px);font-weight:800;text-transform:uppercase;line-height:1}
+.paid-a{font-size:34px;font-weight:800}
+.paid-n{font-weight:700;opacity:.75;overflow-wrap:anywhere}
+.paid-c{width:100%;max-width:360px;background:#04210f;color:#fff;border-radius:18px;padding:12px}
+.paid-c span{display:block;font-size:13px;font-weight:700;color:#9fdcb9}
+.paid-c b{display:block;font-size:32px;font-weight:800;font-variant-numeric:tabular-nums}
+.paid small{font-weight:700;opacity:.6}
+@keyframes paidIn{from{opacity:0}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -311,6 +320,7 @@ h2:first-child{margin-top:0}
   <div class="pg-h"><button class="back" data-back aria-label="Назад"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg></button><h1>Список витрат</h1></div>
   <div class="pg">
     <div id="dateFix"></div>
+    <div class="chips" id="listMode"><button class="chip" type="button" data-m="date">За датою</button><button class="chip" type="button" data-m="cat">За категоріями</button></div>
     <input class="search" id="q" type="search" placeholder="Пошук за описом або категорією">
     <div id="list"></div>
   </div>
@@ -2357,6 +2367,7 @@ function renderList(){
     });
     saveTx();renderAll();toast('Дати виправлено');
   };
+  document.querySelectorAll('#listMode .chip').forEach(c=>c.classList.toggle('on',c.dataset.m===(cfg.listMode||'date')));
   const q=$('#q').value.trim().toLowerCase();
   const items=tx.filter(t=>!q||(t.note+' '+t.category).toLowerCase().includes(q))
     .sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id));
@@ -2364,15 +2375,23 @@ function renderList(){
     $('#list').innerHTML=`<div class="empty">${tx.length?'Нічого не знайдено.':'Операцій ще немає. Додайте першу вручну, голосом або фото чека.'}</div>`;return;
   }
   let html='',last='';
+  const byCat=cfg.listMode==='cat',sums={};
+  if(byCat){
+    items.forEach(t=>sums[t.category]=(sums[t.category]||0)+(t.type==='expense'?-t.amount:t.amount));
+    /* найбільші витрати зверху, всередині категорії новіші зверху */
+    items.sort((a,b)=>sums[a.category]-sums[b.category]||a.category.localeCompare(b.category)||b.date.localeCompare(a.date));
+  }
   items.forEach(t=>{
-    if(t.date!==last){
+    if(byCat){
+      if(t.category!==last){last=t.category;html+=`<div class="day">${esc(last)} · ${money(sums[last],true)}</div>`}
+    }else if(t.date!==last){
       last=t.date;
       const d=new Date(t.date+'T12:00:00');
       html+=`<div class="day">${esc(d.toLocaleDateString('uk-UA',{weekday:'short',day:'numeric',month:'long'}))}</div>`;
     }
     const out=t.type==='expense';
     html+=`<button class="row" data-id="${t.id}">
-      <div style="min-width:0"><div class="what">${esc(t.note||t.category)}</div><div class="cat">${esc(t.category)}</div></div>
+      <div style="min-width:0"><div class="what">${esc(t.note||t.category)}</div><div class="cat">${esc(byCat?t.date.split('-').reverse().join('.'):t.category)}</div></div>
       <div class="sum ${out?'out':''}">${money(out?-t.amount:t.amount,true)}</div></button>`;
   });
   $('#list').innerHTML=html;
@@ -2407,6 +2426,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!sheet)closePage()}
 window.addEventListener('resize',()=>fitBal());
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){renderHero();if(srvOn()){if(!pushing)pull();loadRems()}patrolSchedule()}});
 $('#q').oninput=renderList;
+$('#listMode').onclick=e=>{const m=e.target.dataset.m;if(m){cfg.listMode=m;saveCfg();renderList()}};
 $('#period').onchange=renderStats;
 $('#sdot').onclick=async()=>{const ok=await pull();toast(ok?'Синхронізовано з сервером':syncMsg||'Помилка синхронізації',!ok)};
 
@@ -3777,6 +3797,64 @@ fillCur();initSb();loadSettings();renderAll();
 store.set('sp.cfg',JSON.stringify(cfg));
 patrolSchedule(); /* при кожному відкритті додаток сам поновлює розклад обходів на 14 днів уперед */
 
+/* категорія за назвою продавця */
+const SHOP_RULES=[
+  ['Транспорт','orlen|shell|bp|circle ?k|moya|amic|lotos|mpk|ztm|pkp|intercity|koleo|jakdojade|uber(?! ?eats)|bolt(?! ?food)|freenow|parking|autopay|myjnia|flixbus|ryanair|wizz'],
+  ['Кафе і ресторани','mcdonald|kfc|burger|pizz|kebab|starbucks|costa|cafe|kawiarnia|restaur|sushi|bistro|pyszne|glovo|wolt|uber ?eats|bolt ?food|subway|bar mleczny'],
+  ['Продукти','zabka|biedronka|lidl|auchan|carrefour|kaufland|netto|dino|stokrotka|lewiatan|aldi|intermarche|delikatesy|spozywczy|piekarnia|polomarket|freshmarket|atb|silpo|novus'],
+  ['Здоров’я','apteka|pharm|drogeri|rossmann|hebe|super-pharm|dentyst|stomatolog|klinika|medicover|luxmed|przychodnia|optyk'],
+  ['Одяг','reserved|h ?& ?m|zara|ccc|pepco|sinsay|cropp|house|mohito|deichmann|decathlon|nike|adidas|kik|tk ?maxx|zalando|shein'],
+  ['Зв’язок','orange|t-?mobile|play(?!station)|plus gsm|heyah|vectra|upc|inea|kyivstar|vodafone|lifecell'],
+  ['Житло','ikea|leroy|castorama|obi|jysk|tauron|pgnig|enea|pge|czynsz|mieszkan|action'],
+  ['Розваги','cinema|kino|multikino|helios|netflix|spotify|steam|playstation|youtube|empik go|bowling|silownia|gym|fitness'],
+  ['Освіта','empik|ksiegarnia|udemy|coursera|szkola|kurs'],
+  ['Подарунки','kwiaciarnia|flower|jubiler|apart']
+].map(([c,r])=>[c,new RegExp('(^|[^a-z0-9])(?:'+r+')')]);
+const normShop=v=>String(v||'').toLowerCase().replace(/ł/g,'l').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
+function guessCat(note){
+  const n=normShop(note);
+  /* спершу ваші власні виправлення для цього ж продавця */
+  for(let i=tx.length-1;i>=0;i--){const t=tx[i];if(t.type==='expense'&&t.category!=='Інше'&&normShop(t.note)===n)return t.category}
+  const hit=SHOP_RULES.find(([,re])=>re.test(n));
+  return hit?hit[0]:'Інше';
+}
+/* незнайомий продавець: питаємо Gemini (якщо є ключ) */
+async function aiCat(id,note){
+  if(!cfg.key)return;
+  try{
+    const j=JSON.parse(await gemini([{text:'Продавець: '+note}],`Визнач категорію витрати за назвою продавця. Відповідай лише JSON {"category":"..."}, одна з: ${CATS.slice(0,11).join(', ')}. Якщо не впевнений, то "Інше".`));
+    const t=tx.find(x=>x.id===id);
+    if(t&&t.category==='Інше'&&CATS.slice(0,11).includes(j.category)){t.category=j.category;saveTx();renderAll();toast(note+' → '+j.category)}
+  }catch(e){console.warn('cat',e)}
+}
+
+/* зелений екран після оплати: баланс і денний ліміт «відлічуються» вниз */
+function showPaid(amount,note,b0,b1,l0,l1){
+  const hasL=l0!=null;
+  const el=document.createElement('div');el.className='paid';el.setAttribute('role','status');
+  el.innerHTML=`<div class="paid-t">Потрачено</div><div class="paid-a">−${esc(money(amount))}</div><div class="paid-n">${esc(note)} · ${esc(guessCat(note))}</div>
+    <div class="paid-c"><span>Загальний баланс</span><b id="pdBal">${esc(money(b0))}</b></div>
+    ${hasL?`<div class="paid-c"><span>Денний ліміт</span><b id="pdLim">${esc(money(l0))}</b></div>`:''}
+    <small>Торкніться, щоб закрити</small>`;
+  document.body.appendChild(el);
+  el.onclick=()=>el.remove();
+  const bEl=el.querySelector('#pdBal'),lEl=el.querySelector('#pdLim');
+  const run=()=>{
+    let t0=null;
+    const step=t=>{
+      if(t0===null)t0=t;
+      const k=Math.min(1,(t-t0)/1800),e=1-Math.pow(1-k,3);
+      bEl.textContent=money(b0+(b1-b0)*e);
+      if(lEl)lEl.textContent=money(l0+(l1-l0)*e);
+      if(k<1)requestAnimationFrame(step);else setTimeout(()=>el.remove(),4000);
+    };
+    setTimeout(()=>requestAnimationFrame(step),700);
+  };
+  /* починаємо лише коли сторінку видно */
+  if(!document.hidden)run();
+  else document.addEventListener('visibilitychange',run,{once:true});
+}
+
 /* Apple Pay через «Команди»: ?pay=СУМА&shop=МАГАЗИН додає витрату */
 (async()=>{
   const q=new URLSearchParams(location.search);
@@ -3789,8 +3867,13 @@ patrolSchedule(); /* при кожному відкритті додаток с�
   history.replaceState(null,'',location.pathname); /* щоб оновлення сторінки не додало двічі */
   if(!(amount>0))return toast('Apple Pay: не вдалося прочитати суму',true);
   if(srvOn())await pull(); /* спочатку свіжі дані з хмари */
-  tx.push({id:uid(),type:'expense',amount,category:'Інше',note,date:today()});
-  saveTx();renderAll();toast('Apple Pay: −'+money(amount)+' · '+note);
+  const bal=()=>tx.reduce((a,t)=>a+(t.type==='income'?t.amount:-t.amount),0);
+  const b0=bal(),l0=limitInfo();
+  const id=uid(),category=guessCat(note);
+  tx.push({id,type:'expense',amount,category,note,date:today()});
+  saveTx();renderAll();
+  if(category==='Інше')aiCat(id,note);
+  showPaid(amount,note,b0,bal(),l0&&l0.left,l0&&limitInfo().left);
 })();
 
 /* посилання автоматизації ?checkin=1 відкриває «Роботу» й відмічає зміну */
