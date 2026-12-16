@@ -462,6 +462,8 @@ h2:first-child{margin-top:0}
       <button class="btn" id="sCsvF">Експорт пального у CSV</button>
       <button class="btn danger" id="sClear">Видалити витрати</button>
       <button class="btn danger" id="sClearF">Видалити заправки</button>
+      <button class="btn danger" id="sClearI">Видалити доходи</button>
+      <button class="btn danger" id="sClearL">Обнулити перенесений залишок</button>
     </div>
   </div>
 </section>
@@ -2507,6 +2509,15 @@ $('#sClear').onclick=()=>{
 $('#sClearF').onclick=()=>{
   if(!fuel.length)return toast('Немає заправок для видалення',true);
   if(confirm('Видалити всі заправки (разом із сервером)? Витрати й доходи залишаться. Це не можна скасувати.')){fuel=[];saveFuel();renderAll();toast('Заправки видалено')}
+};
+
+$('#sClearI').onclick=()=>{
+  if(!tx.some(t=>t.type==='income'))return toast('Немає доходів для видалення',true);
+  if(confirm('Видалити всі доходи (разом із сервером)? Витрати й заправки залишаться. Це не можна скасувати.')){tx=tx.filter(t=>t.type!=='income');saveTx();renderAll();toast('Доходи видалено')}
+};
+$('#sClearL').onclick=()=>{
+  if(!(cfg.dayLimit>0))return toast('Денний ліміт вимкнено',true);
+  if(confirm('Обнулити перенесений залишок? Відлік ліміту почнеться з сьогодні.')){cfg.limitFrom=today();saveCfg(true);renderAll();toast('Залишок обнулено')}
 };
 
 /* ---------- Gemini ---------- */
