@@ -2357,8 +2357,8 @@ function renderGlovo(){
   const from=dstr(a),to=dstr(b);
   let net=0;
   sh.filter(s=>s.date>=from&&s.date<=to).forEach(s=>{
-    if(s.uberNet!=null||s.glovoNet!=null) net+=(s.uberNet||0)+(s.glovoNet||0)-(s.fuel||0);
-    else net+=s.net||0; // старі записи: net уже з мінусом пального
+    if(s.uberNet!=null||s.glovoNet!=null) net+=(s.uberNet||0)+(s.glovoNet||0);
+    else net+=(s.net||0)+(s.fuel||0); // старі записи: net уже з мінусом пального
   });
   const sw=$('#sWeek');
   sw.textContent=new Intl.NumberFormat('uk-UA',{minimumFractionDigits:2,maximumFractionDigits:2}).format(net)+' zł';
