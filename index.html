@@ -548,7 +548,7 @@ button.limw{width:100%;text-align:left}
 <title>Зміна — облік Glovo / Uber</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#080612; --surface:#110C20; --ink:#EDEBFF; --muted:#9A92C4; --line:#2A2150; --field:#0B0818;
@@ -653,6 +653,41 @@ nav{position:fixed;bottom:0;left:0;right:0;background:rgba(8,6,18,.94);border-to
 nav button{flex:1 1 0;border:0;background:none;color:var(--muted);padding:12px 2px;font-weight:600;font-size:.9rem;min-height:54px;border-top:3px solid transparent}
 nav button[aria-selected="true"]{color:var(--pink);border-top-color:var(--pink);text-shadow:0 0 8px var(--pink)}
 .note{font-size:.8rem;color:var(--muted);line-height:1.45;margin-top:10px}
+</style>
+<style>
+/* оформлення як у решти застосунку */
+:root{--bg:#09090c;--surface:#141419;--ink:#f3f4f7;--muted:#9b9ca8;--line:#2a2a33;--field:#0f0f14;--cyan:#f3f4f7;--pink:#f3f4f7;--lime:#34f08c;--red:#ff4d6d;--amber:#ffc857}
+body{font-family:'Manrope',system-ui,sans-serif;line-height:1.4;background-image:radial-gradient(520px 320px at 0% 0%,rgba(140,125,255,.16),transparent 70%),radial-gradient(480px 320px at 100% 100%,rgba(52,240,140,.07),transparent 70%)}
+body *{text-shadow:none!important;box-shadow:none!important;letter-spacing:normal!important}
+h2{font-size:1.05rem;font-weight:800}
+.card,.receipt{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:16px}
+input{background:var(--field);border-radius:12px}
+input:focus{border-color:#8c7dff;box-shadow:0 0 0 3px rgba(140,125,255,.18)!important}
+.photo{color:var(--ink);border:1px solid var(--line);background:#1c1c23;border-radius:12px}
+.photo:active{background:#23232b}
+.btn{background:var(--ink);color:#0b0b0e;border-color:var(--ink);border-radius:12px;font-size:1rem}
+.btn:active{background:#d9dae0}
+.btn.ghost{background:transparent;color:var(--muted);border-color:var(--line)}
+.hero-net .hn-label,.block-title,.block-title.g{text-transform:none;color:var(--muted)}
+.hero-net .hn-sum,.total b{font-weight:800}
+.hero-net .hn-split b,.sub{color:var(--ink)}
+.sub{color:var(--muted)}
+.totals div{border:1px solid var(--line);border-radius:14px}
+.totals b{color:var(--lime);font-weight:800}
+.item{border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;padding:14px 0;margin:0}
+.item-top b{font-weight:800}
+.edt{color:#8c7dff}
+.useg button,.pnav button,.editbar button{border:1px solid var(--line);border-radius:12px;background:#141419;color:var(--muted)}
+.useg button.on{border-color:#8c7dff;color:#8c7dff;background:rgba(140,125,255,.2)}
+.pnav button{color:var(--ink)}
+.editbar{border-color:var(--line);background:var(--surface);border-radius:14px}
+.phrow div{border-radius:12px;background:var(--field)}
+.phrow b{font-weight:800}
+nav{background:#09090c;border-top:1px solid var(--line);z-index:20}
+input::placeholder{color:#6d6e7a}
+nav button[aria-selected="true"]{color:var(--ink);border-top-color:#8c7dff}
+header{display:none}
+main{padding-top:6px}
 </style>
 </head>
 <body>
