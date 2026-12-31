@@ -331,6 +331,20 @@ button.limw{width:100%;text-align:left}
 .meter[hidden]{display:none}
 #sGlovo{cursor:pointer}
 .mexp{text-align:left;width:100%}
+#mtOpen{cursor:pointer}
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0}
+.duo>div{text-align:center;padding:14px 6px;border-radius:16px;border:2px solid var(--r)}
+.duo>div.in{border-color:var(--g)}
+.duo small,.duo span{display:block;font-size:12px;font-weight:700;color:var(--mut)}
+.duo b{display:block;margin:6px 0 2px;font-size:22px;font-weight:800;color:var(--r);white-space:nowrap;font-variant-numeric:tabular-nums}
+.duo .in b{color:var(--g)}
+.rest{text-align:center;padding:10px;border-radius:16px;border:1px solid var(--line)}
+.rest small{display:block;font-size:12px;font-weight:700;color:var(--mut)}
+.rest b{font-size:28px;font-weight:800;color:var(--g);font-variant-numeric:tabular-nums}
+.rest b.neg{color:var(--r)}
+.rest+.rest{margin-top:8px}
+.rest.lost b{color:var(--r)}
+.rest.lost b.plus{color:var(--g)}
 .frow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
 .frow b{margin-left:auto;white-space:nowrap}
 .frow button{width:32px;height:32px;flex:none;border-radius:9px;border:1px solid var(--line);color:var(--r)}
@@ -375,7 +389,7 @@ button.limw{width:100%;text-align:left}
     <button class="tile" data-page="rem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>Нагадування</button>
   </nav>
   <section class="meter" aria-label="Лічильник обов’язкових витрат">
-    <div class="meter-i"><small id="mtInfo"></small><div class="odo" id="odo"></div></div>
+    <div class="meter-i" id="mtOpen" role="button" tabindex="0" aria-label="Витрати й дохід"><small id="mtInfo"></small><div class="odo" id="odo"></div></div>
     <button class="pig-add" id="mtAdd" type="button" aria-label="Фактори витрат">+</button>
   </section>
 </main>
@@ -3730,6 +3744,48 @@ function openFactors(){
   });
 }
 $('#mtAdd').onclick=openFactors;
+/* вікно: витрати з 20 числа разом з покупками; дохід за весь попередній місяць (з 1 по останнє число) */
+function monthStats(){
+  const n=new Date(),m=n.getMonth()-(n.getDate()<20?1:0);
+  const from=new Date(n.getFullYear(),m,20),to=new Date(n.getFullYear(),m+1,20),incFrom=new Date(n.getFullYear(),n.getMonth()-1,1);
+  const td=today(),since=a=>{const k=dstr(a);return d=>!!d&&d>=k&&d<=td},inExp=since(from),incKey=dstr(incFrom).slice(0,7),inInc=d=>!!d&&d.slice(0,7)===incKey;
+  const accrued=factorSum()*(n-from)/(to-from);
+  const bought=tx.filter(t=>t.type==='expense'&&inExp(t.date)).reduce((a,t)=>a+t.amount,0);
+  const w=workState(),rate=w.settings&&w.settings.rate!=null?+w.settings.rate||0:23;
+  const hours=Object.entries(w.days||{}).filter(([k,r])=>inInc(k)&&r.shift!=='off').reduce((a,[,r])=>a+(+r.hours||0),0);
+  let sh=[];try{sh=JSON.parse(store.get('gz_shifts')||'[]')}catch(e){}
+  const gig=sh.filter(x=>inInc(x.date)).reduce((a,x)=>a+(x.uberNet!=null||x.glovoNet!=null?(x.uberNet||0)+(x.glovoNet||0):(x.net||0)+(x.fuel||0)),0);
+  return {from,incFrom,accrued,bought,spent:accrued+bought,left:hours*rate+gig-factorSum()-bought,work:hours*rate,hours,gig,income:hours*rate+gig};
+}
+let monthT=null;
+function openMonth(){
+  sheet={mode:'menu'};
+  $('#sheet').innerHTML=head('Витрати й дохід')+`<div class="duo">
+    <div class="out"><small id="mxOutFrom">Витрати</small><b id="mxOut"></b><span id="mxCur"></span></div>
+    <div class="in"><small id="mxInFrom">Дохід</small><b id="mxIn"></b><span>zł</span></div></div>
+    <div class="rest"><small>Прогноз залишку після всіх витрат</small><b id="mxRest"></b></div><p class="sub" id="mxRestInfo"></p>
+    <div class="rest"><small>Реальний баланс (карта + готівка)</small><b id="mxReal"></b></div>
+    <div class="rest lost"><small id="mxLostT"></small><b id="mxLost"></b></div><p class="sub" id="mxOutInfo"></p><p class="sub" id="mxInInfo"></p>`;
+  $('#ov').classList.add('open');$('#shX').onclick=closeSheet;
+  const f=v=>v.toLocaleString('uk-UA',{minimumFractionDigits:2,maximumFractionDigits:2});
+  const draw=()=>{
+    if(!$('#mxOut')||!$('#ov').classList.contains('open')){clearInterval(monthT);return}
+    const m=monthStats();
+    const dm=d=>pad(d.getDate())+'.'+pad(d.getMonth()+1);
+    $('#mxOutFrom').textContent='Витрати з '+dm(m.from);$('#mxInFrom').textContent='Дохід за '+m.incFrom.toLocaleDateString('uk-UA',{month:'long'});
+    $('#mxOut').textContent=f(m.spent);$('#mxRest').textContent=f(m.left)+' zł';$('#mxRest').classList.toggle('neg',m.left<0);$('#mxIn').textContent=f(m.income);$('#mxCur').textContent=cfg.cur;
+    $('#mxOutInfo').textContent='Обов’язкові '+money(m.accrued)+' плюс покупки '+money(m.bought);
+    const real=sumBal(tx);$('#mxReal').textContent=money(real);$('#mxReal').classList.toggle('neg',real<0);
+    const lost=Math.round((m.left-real)*100)/100;
+    $('#mxLostT').textContent=lost<0?'Понад прогноз (ніде не враховано)':'Ніде не враховано (прогноз − баланс)';
+    $('#mxLost').textContent=money(Math.abs(lost));$('#mxLost').classList.toggle('plus',lost<=0);
+    $('#mxRestInfo').textContent='Дохід мінус обов’язкові за місяць '+money(factorSum())+' і покупки '+money(m.bought);
+    $('#mxInInfo').textContent='Робота '+f(m.work)+' zł ('+f(m.hours)+' год) + Uber і Glovo '+f(m.gig)+' zł';
+  };
+  clearInterval(monthT);draw();monthT=setInterval(draw,200);
+}
+$('#mtOpen').onclick=openMonth;
+$('#mtOpen').onkeydown=e=>{if(e.key==='Enter')openMonth()};
 (function tick(){renderMeter();requestAnimationFrame(tick)})();
 $('#sMeter').onchange=e=>{cfg.meter=e.target.checked;saveCfg(true);renderMeter()};
 $('#sGoal').onchange=e=>{cfg.piggyGoal=Math.max(0,parseFloat(e.target.value)||0);saveCfg(true);renderPig();toast('Ціль збережено')};
