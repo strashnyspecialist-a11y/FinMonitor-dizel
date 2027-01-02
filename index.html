@@ -365,6 +365,16 @@ button.limw{width:100%;text-align:left}
 .geo-i small{display:block;font-size:10.5px;color:var(--mut);font-variant-numeric:tabular-nums}
 .geo-share{flex:none;padding:9px 11px;border-radius:11px;background:var(--g);color:#04210f;font-size:12px;font-weight:800}
 input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-width:0;max-width:100%;min-height:46px}
+#p-chat.open{display:flex;flex-direction:column}
+#p-chat .pg-h{flex:none}
+#p-chat .pg-h h1{flex:1}
+#p-chat .pg{flex:1;width:100%}
+.msg{max-width:86%;width:fit-content;margin:0 0 10px;padding:10px 13px;border-radius:16px;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--card);border:1px solid var(--line)}
+.msg.me{margin-left:auto;background:rgba(140,125,255,.2);border-color:transparent}
+.msg a{display:block;font-size:11px;color:var(--acc);margin-top:5px;white-space:normal}
+.chat-bar{position:sticky;bottom:0;display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line)}
+.chat-bar input{flex:1;min-width:0;font-size:16px}
+.chat-bar .btn{flex:none;padding:10px 14px}
 .frow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
 .frow b{margin-left:auto;white-space:nowrap}
 .frow button{width:32px;height:32px;flex:none;border-radius:9px;border:1px solid var(--line);color:var(--r)}
@@ -465,6 +475,11 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
 <section class="page" id="p-glovo">
   <div class="pg-h"><button class="back" data-back aria-label="Назад"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg></button><h1>Uber + Glovo</h1></div>
   <iframe id="glovoFrame" title="Облік зміни Uber + Glovo" allow="camera"></iframe>
+</section>
+<section class="page" id="p-chat">
+  <div class="pg-h"><button class="back" data-back aria-label="Назад">‹</button><h1>AI-асистент</h1><button class="btn ghost" id="chatClear" type="button">Очистити</button></div>
+  <div class="pg"><div id="chatLog" aria-live="polite"></div></div>
+  <div class="chat-bar"><button class="btn" id="chatMic" type="button" aria-label="Сказати голосом">🎤</button><input id="chatIn" placeholder="Запитайте що завгодно" aria-label="Повідомлення"><button class="btn main" id="chatSend" type="button" aria-label="Надіслати">➤</button></div>
 </section>
 <section class="page" id="p-rem">
   <div class="pg-h"><button class="back" data-back aria-label="Назад"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg></button><h1>Нагадування</h1></div>
@@ -3605,7 +3620,7 @@ function agentPrompt(){
 Правила:
 - Кожну дію виконуй через виклик функцій. В одному повідомленні може бути кілька дій, викликай усі потрібні.
 - Не вигадуй id: щоб змінити чи видалити запис, спершу знайди його через list_transactions або list_reminders.
-- На питання про цифри використовуй get_summary або list_transactions. На питання про тренування, вагу й харчування спершу виклич get_trainer_data і відповідай як досвідчений тренер і нутриціолог. Загальні питання відповідай текстом без функцій.
+- На питання про цифри використовуй get_summary або list_transactions. На питання про тренування, вагу й харчування спершу виклич get_trainer_data і відповідай як досвідчений тренер і нутриціолог. Якщо це загальне питання чи розмова, не пов’язана з даними застосунку (погода, новини, поради, будь-що інше), відповідай лише одним словом CHAT без функцій.
 - Відносні дати («вчора», «в понеділок») переводь у YYYY-MM-DD. Якщо дата не вказана, не передавай її.
 - Дії запису ставляться в чергу й виконуються після підтвердження, тому не стверджуй, що вже зроблено. Коротко опиши, що саме буде зроблено.
 - Витрати, доходи, заправки, нагадування, копілка та зміна відкриваються заповненою формою, яку користувач перевіряє й зберігає сам: не перепитуй, а одразу викликай функцію. pay передавай, лише якщо сказано, готівка це чи картка.
@@ -3627,9 +3642,39 @@ async function geminiTools(contents,system,tools){
   if(!c||!c.content)throw new Error('Gemini не повернув відповіді. Спробуйте ще раз.');
   return c;
 }
+/* ---------- діалог із асистентом ---------- */
+let chatHist=[],chatView=[];
+function drawChat(){
+  $('#chatLog').innerHTML=chatView.map(m=>`<div class="msg ${m.me?'me':''}">${esc(m.text).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')}${(m.src||[]).map(x=>`<a href="${esc(x.uri)}" target="_blank" rel="noopener">${esc(x.title||'Джерело')}</a>`).join('')}</div>`).join('')||'<p class="sub">Запитайте про погоду, новини чи будь-що інше.</p>';
+}
+function remember(parts,answer,src){
+  const t=parts.map(p=>p.text||'').join(' ').trim();
+  chatView.push({me:true,text:t||'🎤 Голосове повідомлення'},{text:answer,src});
+  chatHist.push({role:'user',parts},{role:'model',parts:[{text:answer}]});
+  chatHist=chatHist.slice(-8);
+}
+function showChat(){closeSheet();openPage('chat');drawChat();$('#p-chat').scrollTop=1e7}
+async function webAnswer(parts){
+  const where=typeof geo!=='undefined'&&geo?` Користувач зараз тут: ${geo.addr||''} (${geo.lat}, ${geo.lon}).`:'';
+  const body={systemInstruction:{parts:[{text:`Ти дружній помічник. Відповідай мовою користувача, коротко й по суті. Зараз ${new Date().toLocaleString('uk-UA')}.${where} Для свіжих даних (погода, новини, ціни) користуйся пошуком.`}]},contents:[...chatHist,{role:'user',parts}]};
+  const ask=async b=>{
+    let r;
+    try{r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(cfg.model)}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':cfg.key},body:JSON.stringify(b)})}
+    catch(e){throw new Error('Немає зв’язку з Gemini. Перевірте інтернет.')}
+    const d=await r.json().catch(()=>({}));
+    if(!r.ok)throw new Error(d.error?.message?('Gemini: '+d.error.message):'Помилка Gemini '+r.status);
+    return d.candidates?.[0];
+  };
+  let c,note='';
+  try{c=await ask({...body,tools:[{google_search:{}}]})}
+  catch(e){c=await ask(body);note='\n\n(Пошук в інтернеті недоступний, відповідь може бути застарілою.)'}
+  const text=(c?.content?.parts||[]).filter(p=>!p.thought).map(p=>p.text||'').join('').trim();
+  if(!text)throw new Error('Gemini не повернув відповіді. Спробуйте ще раз.');
+  return {text:text+note,src:(c.groundingMetadata?.groundingChunks||[]).map(x=>x.web).filter(Boolean).slice(0,3)};
+}
 async function runAgent(parts,back){
   const mine={mode:'busy',msg:'AI думає…'};stopStream();openSheet(mine);
-  const ctx={nav:null},pending=[],contents=[{role:'user',parts}];
+  const ctx={nav:null},pending=[],contents=[...chatHist,{role:'user',parts}];let usedTools=false;
   const tools=[{functionDeclarations:AI_TOOLS.map(t=>{const d={name:t.name,description:t.description};if(t.parameters)d.parameters=t.parameters;return d})}];
   let reply='';
   try{
@@ -3639,6 +3684,7 @@ async function runAgent(parts,back){
       const ps=cand.content.parts||[],calls=ps.filter(p=>p.functionCall);
       reply=ps.filter(p=>p.text&&!p.thought).map(p=>p.text).join('').trim()||reply;
       if(!calls.length)break;
+      usedTools=true;
       contents.push({role:'model',parts:ps});
       const resp=[];
       for(const p of calls){
@@ -3653,9 +3699,14 @@ async function runAgent(parts,back){
     if(sheet!==mine)return;
     if(!pending.length){
       if(ctx.nav&&!reply){closeSheet();openPage(ctx.nav);return}
-      return openSheet({mode:'agent',reply:reply||'Готово.',results:[],ctx});
+      let ans={text:reply,src:[]};
+      if(!ctx.nav&&(!usedTools&&(!reply||/^CHAT\W*$/i.test(reply))))ans=await webAnswer(parts);
+      if(sheet!==mine)return;
+      if(ctx.nav)return openSheet({mode:'agent',reply:reply||'Готово.',results:[],ctx});
+      remember(parts,ans.text||'Готово.',ans.src);return showChat();
     }
     if(pending.length===1&&pending[0].t.form){
+      remember(parts,'Відкрив форму, перевірте дані й збережіть.');
       try{await pending[0].t.form(pending[0].args)}catch(e){openSheet({mode:'agent',reply:e.message,results:[],ctx})}
       return;
     }
@@ -3874,6 +3925,15 @@ $('#mexp').onclick=()=>{
     closeSheet();openPage(k);
   });
 };
+const sendChat=()=>{
+  const v=$('#chatIn').value.trim();if(!v)return;
+  if(!cfg.key)return toast('Додайте API ключ Gemini у налаштуваннях',true);
+  $('#chatIn').value='';runAgent([{text:v}],backVoice('agent'));
+};
+$('#chatSend').onclick=sendChat;
+$('#chatIn').onkeydown=e=>{if(e.key==='Enter')sendChat()};
+$('#chatMic').onclick=()=>$('#aAI').click();
+$('#chatClear').onclick=()=>{chatHist=[];chatView=[];drawChat()};
 $('#aAI').onclick=()=>{
   if(!cfg.key)toast('Додайте API ключ Gemini у налаштуваннях',true);
   openSheet({mode:'voice',purpose:'agent'});
