@@ -364,8 +364,7 @@ button.limw{width:100%;text-align:left}
 .geo-i b{display:block;font-size:12.5px;line-height:1.35;overflow-wrap:anywhere}
 .geo-i small{display:block;font-size:10.5px;color:var(--mut);font-variant-numeric:tabular-nums}
 .geo-share{flex:none;padding:9px 11px;border-radius:11px;background:var(--g);color:#04210f;font-size:12px;font-weight:800}
-.geo-ph{width:100%;height:110px;border-radius:12px;border:1px dashed var(--line);display:grid;place-items:center;text-align:center;padding:10px;font-size:12px;color:var(--mut)}
-#geoMap{width:100%;height:110px;border:0;border-radius:12px;background:var(--card2)}
+input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-width:0;max-width:100%;min-height:46px}
 .frow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
 .frow b{margin-left:auto;white-space:nowrap}
 .frow button{width:32px;height:32px;flex:none;border-radius:9px;border:1px solid var(--line);color:var(--r)}
@@ -414,8 +413,6 @@ button.limw{width:100%;text-align:left}
     <span class="geo-ic" aria-hidden="true">🛰️</span>
     <button class="geo-i" id="geoRef" type="button" aria-label="Оновити місцезнаходження"><b id="geoAddr">Визначаю адресу…</b><small id="geoXY"></small></button>
     <button class="geo-share" id="geoShare" type="button">Поділитися</button>
-    <div class="geo-ph" id="geoPh">Карта з’явиться після визначення GPS</div>
-    <iframe id="geoMap" title="Карта з моїм місцезнаходженням" hidden></iframe>
   </section>
 </main>
 
@@ -3432,7 +3429,7 @@ const txItemSch={type:'object',properties:{
   note:{type:'string',description:'короткий опис'},
   date:{type:'string',description:'YYYY-MM-DD; якщо не вказана — не передавати'},
   pay:{type:'string',enum:['card','cash'],description:'картка чи готівка'}},
-  required:['type','amount','category','pay']};
+  required:['type','amount','category']};
 const remItemSch={type:'object',properties:{
   text:{type:'string',description:'що нагадати'},
   kind:{type:'string',enum:['once','daily','weekly','interval']},
@@ -3455,7 +3452,10 @@ const AI_TOOLS=[
  {name:'get_summary',description:'Підсумок доходів, витрат, балансу й витрат за категоріями за період (розрахунковий місяць від дня зарплати).',
   parameters:{type:'object',properties:{period:{type:'string',enum:['m0','m1','all'],description:'m0 цей місяць, m1 минулий, all весь час'}},required:['period']},
   run:a=>summary(a.period)},
- {name:'add_transactions',write:true,description:'Додати одну або кілька витрат чи доходів.',
+ {name:'add_transactions',write:true,form(a){
+    const d=parseItems(JSON.stringify(a.items||[]));if(!d.length)throw new Error('Немає коректних операцій');
+    openSheet({mode:'review',title:'Перевірте й збережіть',drafts:d});
+  },description:'Додати одну або кілька витрат чи доходів.',
   parameters:{type:'object',properties:{items:{type:'array',items:txItemSch}},required:['items']},
   run(a){const it=parseItems(JSON.stringify(a.items||[]));if(!it.length)throw new Error('Немає коректних операцій');it.forEach(t=>t.pay=t.pay||'card');tx.push(...it);saveTx();renderAll();return {added:it.length}},
   desc:a=>'Додати: '+(a.items||[]).map(i=>`${i.type==='income'?'+':'−'}${i.amount} ${i.note||i.category} (${i.pay==='cash'?'готівка':'картка'})`).join('; ')},
@@ -3473,7 +3473,10 @@ const AI_TOOLS=[
   desc:a=>{const t=tx.find(x=>x.id===a.id);return t?`Видалити: ${t.date} ${t.note||t.category} (${t.amount})`:'Видалити операцію'}},
  {name:'list_reminders',description:'Показати список нагадувань (з id).',
   async run(){if(!srvOn())throw new Error('Supabase не підключено');await loadRems();return rems.filter(r=>!isPatrol(r)).map(r=>({id:r.id,text:r.text,kind:r.kind,next_at:r.next_at,active:r.active}))}},
- {name:'add_reminders',write:true,description:'Створити одне або кілька нагадувань.',
+ {name:'add_reminders',write:true,form(a){
+    const d=parseRems(JSON.stringify(a.items||[]));if(!d.length)throw new Error('Немає коректних нагадувань');
+    if(needLogin())return;openPage('rem');openSheet({mode:'rem',title:'Перевірте нагадування',drafts:d});
+  },description:'Створити одне або кілька нагадувань.',
   parameters:{type:'object',properties:{items:{type:'array',items:remItemSch}},required:['items']},
   async run(a){
     if(!srvOn())throw new Error('Supabase не підключено');
@@ -3525,8 +3528,12 @@ const AI_TOOLS=[
       weights_last30:d.weights.slice().sort(by).slice(-30).map(w=>({date:w.date,kg:w.kg})),
       workouts_last40:d.workouts.slice().sort(by).slice(-40).map(({date,ex,sets,reps,minutes,km,rpe,note})=>({date,ex,sets,reps,minutes,km,rpe,note}))};
   }},
- {name:'add_fuel',write:true,description:'Додати заправку.',
-  parameters:{type:'object',properties:{date:STR,odometer:{type:'integer',description:'загальний пробіг, км'},liters:NUM,total:{type:'number',description:'сума'},price_per_liter:NUM},required:['odometer','liters']},
+ {name:'add_fuel',write:true,form(a){
+    const L=fnum(a.liters)||'';let P=fnum(a.price_per_liter)||'',T=fnum(a.total)||'';
+    if(!T&&L&&P)T=Math.round(L*P*100)/100;if(!P&&L&&T)P=Math.round(T/L*1000)/1000;
+    openPage('fuel');openSheet({mode:'fuel',title:'Перевірте заправку',f:{...blankFuel(),date:saneDate(a.date),odo:Math.round(fnum(a.odometer))||'',liters:L,total:T,price:P}});
+  },description:'Додати заправку.',
+  parameters:{type:'object',properties:{date:STR,odometer:{type:'integer',description:'загальний пробіг, км'},liters:NUM,total:{type:'number',description:'сума'},price_per_liter:NUM},required:[]},
   run(a){
     const odo=Math.round(fnum(a.odometer)),L=fnum(a.liters),P=fnum(a.price_per_liter);let T=fnum(a.total);if(!T&&P)T=L*P;
     if(!odo||!L||!T)throw new Error('Потрібні пробіг, літри й сума');
@@ -3550,9 +3557,13 @@ const AI_TOOLS=[
     saveCfg(true);renderAll();return {ok:true};
   },
   desc:a=>'Налаштування: '+[a.daily_limit!=null&&'денний ліміт '+a.daily_limit,a.currency&&'валюта '+a.currency,a.pay_day&&'день зарплати '+a.pay_day].filter(Boolean).join(', ')},
- {name:'add_piggy',write:true,description:'Поповнити копілку (додатна сума) або зняти з неї (відʼємна).',
+ {name:'add_piggy',write:true,form(a){
+    const v=parseFloat(String(a.amount).replace(',','.'))||0,minus=v<0;
+    $('#pigAdd').click();$('#pigVal').value=Math.abs(v)||'';
+    document.querySelectorAll('#sheet [data-pig]').forEach(el=>el.classList.toggle('main',(el.dataset.pig==='-1')===minus));
+  },description:'Поповнити копілку (додатна сума) або зняти з неї (відʼємна).',
   parameters:{type:'object',properties:{amount:NUM},required:['amount']},
-  run(a){const v=Math.round(fnum(a.amount)*100)/100,next=Math.round(((+cfg.piggy||0)+v)*100)/100;
+  run(a){const v=Math.round((parseFloat(String(a.amount).replace(',','.'))||0)*100)/100,next=Math.round(((+cfg.piggy||0)+v)*100)/100;
     if(!v)throw new Error('Не вказана сума');if(next<0)throw new Error('У копілці немає стільки');
     cfg.piggy=next;cfg.piggyLog=[{t:Date.now(),v},...(cfg.piggyLog||[])];saveCfg(true);renderPig();return {piggy:next}},
   desc:a=>(a.amount<0?'Зняти з копілки ':'Додати в копілку ')+Math.abs(a.amount)},
@@ -3564,7 +3575,7 @@ const AI_TOOLS=[
     w.days[a.date]={...w.days[a.date],shift:a.shift,hours};store.set('grafik-praca-v1',JSON.stringify(w));
     $('#workFrame').removeAttribute('srcdoc');return {ok:true}},
   desc:a=>`Графік ${a.date}: ${{day:'денна зміна',night:'нічна зміна',off:'вихідний'}[a.shift]}${a.shift==='off'?'':', '+(a.hours||12)+' год'}`},
- {name:'fill_shift',write:true,description:'Відкрити розділ Uber+Glovo й заповнити форму зміни продиктованими даними. Користувач сам натискає «Зберегти».',
+ {name:'fill_shift',write:true,form(a){return this.run(a)},description:'Відкрити розділ Uber+Glovo й заповнити форму зміни продиктованими даними. Користувач сам натискає «Зберегти».',
   parameters:{type:'object',properties:{date:STR,kmStart:NUM,kmEnd:NUM,tStart:{type:'string',description:'HH:MM'},tEnd:{type:'string',description:'HH:MM'},uber:NUM,glovo:NUM}},
   async run(a){
     closeSheet();openPage('glovo');
@@ -3597,7 +3608,7 @@ function agentPrompt(){
 - На питання про цифри використовуй get_summary або list_transactions. На питання про тренування, вагу й харчування спершу виклич get_trainer_data і відповідай як досвідчений тренер і нутриціолог. Загальні питання відповідай текстом без функцій.
 - Відносні дати («вчора», «в понеділок») переводь у YYYY-MM-DD. Якщо дата не вказана, не передавай її.
 - Дії запису ставляться в чергу й виконуються після підтвердження, тому не стверджуй, що вже зроблено. Коротко опиши, що саме буде зроблено.
-- Якщо для нової витрати чи доходу не сказано, готівка це чи картка, спершу запитай і не додавай операцію.
+- Витрати, доходи, заправки, нагадування, копілка та зміна відкриваються заповненою формою, яку користувач перевіряє й зберігає сам: не перепитуй, а одразу викликай функцію. pay передавай, лише якщо сказано, готівка це чи картка.
 - Копілка: add_piggy. Графік роботи: set_work_day. Дані зміни таксі чи доставки (кілометри, час, Uber, Glovo): fill_shift.
 - Категорії лише зі списку: ${CATS.join(', ')}.`;
 }
@@ -3643,6 +3654,10 @@ async function runAgent(parts,back){
     if(!pending.length){
       if(ctx.nav&&!reply){closeSheet();openPage(ctx.nav);return}
       return openSheet({mode:'agent',reply:reply||'Готово.',results:[],ctx});
+    }
+    if(pending.length===1&&pending[0].t.form){
+      try{await pending[0].t.form(pending[0].args)}catch(e){openSheet({mode:'agent',reply:e.message,results:[],ctx})}
+      return;
     }
     const need=pending.some(p=>p.t.destructive)||cfg.aiConfirm!==false;
     if(need)openSheet({mode:'agent',reply,pending,ctx});
@@ -3815,13 +3830,10 @@ async function locate(){
   addr.textContent='Визначаю адресу…';
   let p;
   try{p=await new Promise((ok,no)=>navigator.geolocation.getCurrentPosition(ok,no,{enableHighAccuracy:true,timeout:15000,maximumAge:10000}))}
-  catch(e){geo=null;$('#geoMap').hidden=true;$('#geoPh').hidden=false;$('#geoPh').textContent='GPS недоступний. Відкрийте застосунок по https у Safari й дозвольте геолокацію.';xy.textContent='Натисніть, щоб спробувати ще раз';addr.textContent=e.code===1?'Немає дозволу на геолокацію':'Не вдалося визначити місце';return null}
+  catch(e){geo=null;xy.textContent='Натисніть, щоб спробувати ще раз';addr.textContent=e.code===1?'Немає дозволу на геолокацію':'Не вдалося визначити місце';return null}
   const lat=p.coords.latitude.toFixed(6),lon=p.coords.longitude.toFixed(6);
   geo={lat,lon,at:Date.now(),addr:''};
   xy.textContent=lat+', '+lon+' · ±'+Math.round(p.coords.accuracy)+' м';
-  const map=$('#geoMap'),dx=.004,dy=.002;
-  map.src=`https://www.openstreetmap.org/export/embed.html?bbox=${+lon-dx},${+lat-dy},${+lon+dx},${+lat+dy}&layer=mapnik&marker=${lat},${lon}`;
-  map.hidden=false;$('#geoPh').hidden=true;
   try{
     const r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&accept-language=uk&lat=${lat}&lon=${lon}`);
     if(!r.ok)throw 0;
