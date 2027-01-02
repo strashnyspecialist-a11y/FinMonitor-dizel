@@ -358,12 +358,14 @@ button.limw{width:100%;text-align:left}
 .last3 u{min-width:62px;text-align:right}
 .last3 u{text-decoration:none;flex:none;color:var(--faint);font-size:10px;font-variant-numeric:tabular-nums}
 .last3 i{flex:1;text-align:left}
-.geo{display:flex;align-items:center;gap:10px;padding:8px 8px 8px 12px;border-radius:16px;background:var(--card);border:1px solid var(--line)}
+.geo{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:8px 8px 8px 12px;border-radius:16px;background:var(--card);border:1px solid var(--line)}
 .geo-ic{font-size:24px;line-height:1}
 .geo-i{flex:1;min-width:0;text-align:left;padding:0}
 .geo-i b{display:block;font-size:12.5px;line-height:1.35;overflow-wrap:anywhere}
 .geo-i small{display:block;font-size:10.5px;color:var(--mut);font-variant-numeric:tabular-nums}
 .geo-share{flex:none;padding:9px 11px;border-radius:11px;background:var(--g);color:#04210f;font-size:12px;font-weight:800}
+.geo-ph{width:100%;height:110px;border-radius:12px;border:1px dashed var(--line);display:grid;place-items:center;text-align:center;padding:10px;font-size:12px;color:var(--mut)}
+#geoMap{width:100%;height:110px;border:0;border-radius:12px;background:var(--card2)}
 .frow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
 .frow b{margin-left:auto;white-space:nowrap}
 .frow button{width:32px;height:32px;flex:none;border-radius:9px;border:1px solid var(--line);color:var(--r)}
@@ -412,6 +414,8 @@ button.limw{width:100%;text-align:left}
     <span class="geo-ic" aria-hidden="true">🛰️</span>
     <button class="geo-i" id="geoRef" type="button" aria-label="Оновити місцезнаходження"><b id="geoAddr">Визначаю адресу…</b><small id="geoXY"></small></button>
     <button class="geo-share" id="geoShare" type="button">Поділитися</button>
+    <div class="geo-ph" id="geoPh">Карта з’явиться після визначення GPS</div>
+    <iframe id="geoMap" title="Карта з моїм місцезнаходженням" hidden></iframe>
   </section>
 </main>
 
@@ -3811,10 +3815,13 @@ async function locate(){
   addr.textContent='Визначаю адресу…';
   let p;
   try{p=await new Promise((ok,no)=>navigator.geolocation.getCurrentPosition(ok,no,{enableHighAccuracy:true,timeout:15000,maximumAge:10000}))}
-  catch(e){geo=null;xy.textContent='Натисніть, щоб спробувати ще раз';addr.textContent=e.code===1?'Немає дозволу на геолокацію':'Не вдалося визначити місце';return null}
+  catch(e){geo=null;$('#geoMap').hidden=true;$('#geoPh').hidden=false;$('#geoPh').textContent='GPS недоступний. Відкрийте застосунок по https у Safari й дозвольте геолокацію.';xy.textContent='Натисніть, щоб спробувати ще раз';addr.textContent=e.code===1?'Немає дозволу на геолокацію':'Не вдалося визначити місце';return null}
   const lat=p.coords.latitude.toFixed(6),lon=p.coords.longitude.toFixed(6);
   geo={lat,lon,at:Date.now(),addr:''};
   xy.textContent=lat+', '+lon+' · ±'+Math.round(p.coords.accuracy)+' м';
+  const map=$('#geoMap'),dx=.004,dy=.002;
+  map.src=`https://www.openstreetmap.org/export/embed.html?bbox=${+lon-dx},${+lat-dy},${+lon+dx},${+lat+dy}&layer=mapnik&marker=${lat},${lon}`;
+  map.hidden=false;$('#geoPh').hidden=true;
   try{
     const r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&accept-language=uk&lat=${lat}&lon=${lon}`);
     if(!r.ok)throw 0;
