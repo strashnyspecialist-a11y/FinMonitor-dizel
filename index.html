@@ -345,6 +345,25 @@ button.limw{width:100%;text-align:left}
 .rest+.rest{margin-top:8px}
 .rest.lost b{color:var(--r)}
 .rest.lost b.plus{color:var(--g)}
+.last3{display:block;margin-top:2px}
+.last3:empty{display:none}
+.last3 span{display:flex;justify-content:space-between;gap:6px;font-size:11.5px;line-height:1.6;color:var(--mut)}
+.last3 i{font-style:normal;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.last3 em{font-style:normal;flex:none;color:var(--r);font-weight:700;font-variant-numeric:tabular-nums}
+.quad .mexp{grid-column:1/-1;flex-direction:row;align-items:center;justify-content:space-between;gap:12px;min-height:76px}
+.mexp .msum{display:flex;flex-direction:column;gap:4px;flex:none}
+.mexp .last3{flex:1;min-width:0;max-width:52%;margin:0 0 0 auto;padding-left:12px;border-left:1px solid var(--line)}
+[hidden]{display:none!important}
+.mexp .last3{max-width:66%}
+.last3 u{min-width:62px;text-align:right}
+.last3 u{text-decoration:none;flex:none;color:var(--faint);font-size:10px;font-variant-numeric:tabular-nums}
+.last3 i{flex:1;text-align:left}
+.geo{display:flex;align-items:center;gap:10px;padding:8px 8px 8px 12px;border-radius:16px;background:var(--card);border:1px solid var(--line)}
+.geo-ic{font-size:24px;line-height:1}
+.geo-i{flex:1;min-width:0;text-align:left;padding:0}
+.geo-i b{display:block;font-size:12.5px;line-height:1.35;overflow-wrap:anywhere}
+.geo-i small{display:block;font-size:10.5px;color:var(--mut);font-variant-numeric:tabular-nums}
+.geo-share{flex:none;padding:9px 11px;border-radius:11px;background:var(--g);color:#04210f;font-size:12px;font-weight:800}
 .frow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
 .frow b{margin-left:auto;white-space:nowrap}
 .frow button{width:32px;height:32px;flex:none;border-radius:9px;border:1px solid var(--line);color:var(--r)}
@@ -369,8 +388,8 @@ button.limw{width:100%;text-align:left}
   <section class="quad">
     <div class="sq cardc"><span class="em" aria-hidden="true">💳</span><small>Баланс на карті</small><div class="balance" id="bal">0,00</div></div>
     <button class="sq cashc" id="cashc" type="button"><span class="em" aria-hidden="true">💵</span><small>Баланс готівки</small><b id="cash">0</b></button>
-    <div id="limw"></div>
-    <button class="mexp" id="mexp" type="button"><small>Витрати за місяць</small><b id="mOut">0</b></button>
+    
+    <button class="mexp" id="mexp" type="button"><span class="msum"><small>Витрати за місяць</small><b id="mOut">0</b></span><span class="last3" id="mLast"></span></button>
   </section>
 
   <section class="airow">
@@ -388,9 +407,11 @@ button.limw{width:100%;text-align:left}
     <button class="tile" data-page="train"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>Тренування</button>
     <button class="tile" data-page="rem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>Нагадування</button>
   </nav>
-  <section class="meter" aria-label="Лічильник обов’язкових витрат">
-    <div class="meter-i" id="mtOpen" role="button" tabindex="0" aria-label="Витрати й дохід"><small id="mtInfo"></small><div class="odo" id="odo"></div></div>
-    <button class="pig-add" id="mtAdd" type="button" aria-label="Фактори витрат">+</button>
+  
+  <section class="geo" aria-label="Моє місцезнаходження">
+    <span class="geo-ic" aria-hidden="true">🛰️</span>
+    <button class="geo-i" id="geoRef" type="button" aria-label="Оновити місцезнаходження"><b id="geoAddr">Визначаю адресу…</b><small id="geoXY"></small></button>
+    <button class="geo-share" id="geoShare" type="button">Поділитися</button>
   </section>
 </main>
 
@@ -491,7 +512,6 @@ button.limw{width:100%;text-align:left}
     <div class="btns"><button class="btn" id="sTest">Перевірити підключення</button></div>
 
     <h2>Загальні</h2>
-    <label class="chk"><input id="sMeter" type="checkbox"> Показувати лічильник витрат</label>
     <label class="f"><span>Ціль копілки</span>
       <input id="sGoal" type="number" inputmode="decimal" min="0" step="1" placeholder="10000">
     </label>
@@ -499,7 +519,7 @@ button.limw{width:100%;text-align:left}
       <input id="sPay" type="number" inputmode="numeric" min="1" max="31" placeholder="1">
       <div class="hint">Від цього числа рахуються доходи, витрати й статистика «за місяць». Якщо в місяці менше днів, береться його останній день.</div>
     </label>
-    <label class="f"><span>Денний ліміт витрат</span>
+    <label hidden class="f"><span>Денний ліміт витрат</span>
       <input id="sLim" type="number" inputmode="decimal" min="0" step="1" placeholder="0 — вимкнено">
       <div class="hint">Залишок або перевитрата за день переходить на наступний: якщо ліміт 30 і сьогодні лишилось 4, завтра буде 34. Відлік іде від початку розрахункового місяця (або від дня, коли ввімкнули ліміт).</div>
     </label>
@@ -2402,6 +2422,8 @@ function renderSum(){
   $('#sCons').textContent=c?nf(c,1):'—';
 }
 function renderHero(){
+  const last3=tx.map((t,i)=>[t,i]).filter(x=>x[0].type==='expense').sort((a,b)=>String(b[0].date).localeCompare(String(a[0].date))||timeOf(b[0]).localeCompare(timeOf(a[0]))||b[1]-a[1]).slice(0,3);
+  $('#mLast').innerHTML=last3.map(([t])=>`<span><i>${esc(t.note||t.category)}</i><em>${new Intl.NumberFormat('uk-UA',{minimumFractionDigits:2,maximumFractionDigits:2}).format(t.amount)}</em><u>${esc((timeOf(t)+' '+t.date.slice(8,10)+'.'+t.date.slice(5,7)).trim())}</u></span>`).join('');
   renderPig();renderSum();
   let inc=0,out=0,mi=0,mo=0;const r=monthRange(0);
   tx.forEach(t=>{
@@ -2448,7 +2470,7 @@ function renderList(){
   document.querySelectorAll('#listMode .chip').forEach(c=>c.classList.toggle('on',c.dataset.m===(cfg.listMode||'date')));
   const q=$('#q').value.trim().toLowerCase();
   const items=tx.filter(t=>!q||(t.note+' '+t.category).toLowerCase().includes(q))
-    .sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id));
+    .sort((a,b)=>b.date.localeCompare(a.date)||timeOf(b).localeCompare(timeOf(a))||b.id.localeCompare(a.id));
   if(!items.length){
     $('#list').innerHTML=`<div class="empty">${tx.length?'Нічого не знайдено.':'Операцій ще немає. Додайте першу вручну, голосом або фото чека.'}</div>`;return;
   }
@@ -2469,7 +2491,7 @@ function renderList(){
     }
     const out=t.type==='expense';
     html+=`<button class="row" data-id="${t.id}">
-      <div style="min-width:0"><div class="what">${esc(t.note||t.category)}</div><div class="cat">${esc(byCat?t.date.split('-').reverse().join('.'):t.category)}</div></div>
+      <div style="min-width:0"><div class="what">${esc(t.note||t.category)}</div><div class="cat">${esc((byCat?[timeOf(t),t.date.split('-').reverse().join('.')]:[t.category,timeOf(t)]).filter(Boolean).join(' · '))}</div></div>
       <div class="sum ${out?'out':''}">${money(out?-t.amount:t.amount,true)}</div></button>`;
   });
   $('#list').innerHTML=html;
@@ -2512,7 +2534,7 @@ $('#sdot').onclick=async()=>{const ok=await pull();toast(ok?'Синхроніз�
 function loadSettings(){
   $('#sKey').value=cfg.key;$('#sModel').value=cfg.model;$('#sCur').value=cfg.cur;$('#sSplit').checked=cfg.split;
   $('#sConf').checked=cfg.aiConfirm!==false;
-  $('#sPay').value=cfg.payDay||1;$('#sGoal').value=cfg.piggyGoal||'';$('#sMeter').checked=cfg.meter!==false;$('#sLim').value=cfg.dayLimit||'';
+  $('#sPay').value=cfg.payDay||1;$('#sGoal').value=cfg.piggyGoal||'';$('#sLim').value=cfg.dayLimit||'';
   $('#sSbUrl').value=cfg.sbUrl;$('#sSbKey').value=cfg.sbKey;
   renderTgStat();setSync(syncSt,syncMsg);
 }
@@ -2590,8 +2612,8 @@ $('#sTest').onclick=async()=>{
 $('#sCsv').onclick=()=>{
   if(!tx.length)return toast('Немає даних для експорту',true);
   const q=v=>'"'+String(v).replace(/"/g,'""')+'"';
-  const csv='\ufeffДата,Тип,Сума,Категорія,Опис,Оплата\n'+tx.slice().sort((a,b)=>a.date.localeCompare(b.date))
-    .map(t=>[t.date,t.type==='income'?'Дохід':'Витрата',t.amount,q(t.category),q(t.note),t.pay==='cash'?'Готівка':'Картка'].join(',')).join('\n');
+  const csv='\ufeffДата,Час,Тип,Сума,Категорія,Опис,Оплата\n'+tx.slice().sort((a,b)=>a.date.localeCompare(b.date))
+    .map(t=>[t.date,timeOf(t),t.type==='income'?'Дохід':'Витрата',t.amount,q(t.category),q(t.note),t.pay==='cash'?'Готівка':'Картка'].join(',')).join('\n');
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='vytraty.csv';a.click();
 };
 $('#sCsvF').onclick=()=>{
@@ -2667,6 +2689,7 @@ function parseItems(text){
     category:CATS.includes(it.category)?it.category:'Інше',
     note:String(it.note||'').slice(0,120),
     date:saneDate(it.date),
+    time:/^([01]\d|2[0-3]):[0-5]\d$/.test(it.time)?it.time:nowTime(),
     pay:it.pay==='cash'||it.pay==='card'?it.pay:''
   })).filter(it=>it.amount>0);
 }
@@ -2726,6 +2749,7 @@ function drawReview(){
       <div class="l2">
         <select class="cat-s" aria-label="Категорія">${CATS.map(c=>`<option ${c===t.category?'selected':''}>${esc(c)}</option>`).join('')}</select>
         <input class="date-i" type="date" value="${t.date}" aria-label="Дата">
+        <input class="time-i" type="time" value="${t.time||''}" aria-label="Час">
       </div>
       <input class="note-i" placeholder="Опис" value="${esc(t.note)}" aria-label="Опис">
     </div>`).join('')+
@@ -2739,7 +2763,14 @@ function drawReview(){
   $('#shSave').onclick=saveDrafts;
   if(sheet.editId)$('#shDel').onclick=()=>{tx=tx.filter(t=>t.id!==sheet.editId);saveTx();renderAll();closeSheet();toast('Операцію видалено')};
 }
-const blank=()=>({id:uid(),type:'expense',amount:'',category:'Продукти',note:'',date:today(),pay:''});
+const blank=()=>({id:uid(),type:'expense',amount:'',category:'Продукти',note:'',date:today(),time:nowTime(),pay:''});
+const nowTime=()=>{const d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())};
+// старі записи без часу: беремо час внесення, якщо внесено в той самий день
+function timeOf(t){
+  if(t.time)return t.time;
+  const c=idTime(t.id);if(!c)return '';
+  const d=new Date(c);return dstr(d)===t.date?pad(d.getHours())+':'+pad(d.getMinutes()):'';
+}
 const paySeg=v=>`<div class="seg pay" role="group" aria-label="Чим платили">${[['card','💳 Картка'],['cash','💵 Готівка']].map(([k,n])=>`<button type="button" data-p="${k}" class="${v===k?'on':''}" aria-pressed="${v===k}">${n}</button>`).join('')}</div>`;
 function updTot(){
   const s=sheet.drafts.reduce((a,t)=>a+(t.type==='income'?1:-1)*(+t.amount||0),0);
@@ -2752,6 +2783,7 @@ $('#sheet').addEventListener('input',e=>{
   if(e.target.classList.contains('amt')){t.amount=e.target.value;updTot()}
   else if(e.target.classList.contains('cat-s'))t.category=e.target.value;
   else if(e.target.classList.contains('date-i'))t.date=e.target.value;
+  else if(e.target.classList.contains('time-i'))t.time=e.target.value;
   else if(e.target.classList.contains('note-i'))t.note=e.target.value;
 });
 $('#sheet').addEventListener('click',e=>{
@@ -2766,7 +2798,7 @@ function saveDrafts(){
   const ok=sheet.drafts.filter(t=>+t.amount>0);
   if(!ok.length)return toast('Вкажіть суму більше нуля',true);
   if(ok.some(t=>!t.pay))return toast('Оберіть: картка чи готівка',true);
-  const clean=ok.map(t=>({id:t.id,type:t.type,amount:Math.round(+t.amount*100)/100,category:t.category,note:t.note.trim(),date:t.date||today(),pay:t.pay}));
+  const clean=ok.map(t=>({id:t.id,type:t.type,amount:Math.round(+t.amount*100)/100,category:t.category,note:t.note.trim(),date:t.date||today(),time:t.time||timeOf(t)||nowTime(),pay:t.pay}));
   if(sheet.editId)tx=tx.map(t=>t.id===sheet.editId?clean[0]:t);else tx.push(...clean);
   saveTx();renderAll();closeSheet();toast(clean.length>1?`Додано операцій: ${clean.length}`:'Збережено');
 }
@@ -3414,7 +3446,7 @@ const AI_TOOLS=[
     const q=(a.search||'').toLowerCase();
     return tx.filter(t=>(!q||(t.note+' '+t.category).toLowerCase().includes(q))&&(!a.from||t.date>=a.from)&&(!a.to||t.date<=a.to))
       .sort((x,y)=>y.date.localeCompare(x.date)).slice(0,Math.min(+a.limit||20,50))
-      .map(t=>({id:t.id,date:t.date,type:t.type,amount:t.amount,category:t.category,note:t.note}));
+      .map(t=>({id:t.id,date:t.date,time:timeOf(t),type:t.type,amount:t.amount,category:t.category,note:t.note}));
   }},
  {name:'get_summary',description:'Підсумок доходів, витрат, балансу й витрат за категоріями за період (розрахунковий місяць від дня зарплати).',
   parameters:{type:'object',properties:{period:{type:'string',enum:['m0','m1','all'],description:'m0 цей місяць, m1 минулий, all весь час'}},required:['period']},
@@ -3427,7 +3459,7 @@ const AI_TOOLS=[
   parameters:{type:'object',properties:{id:STR,type:{type:'string',enum:['expense','income']},amount:NUM,category:{type:'string',enum:CATS},note:STR,date:STR,pay:{type:'string',enum:['card','cash']}},required:['id']},
   run(a){
     const t=tx.find(x=>x.id===a.id);if(!t)throw new Error('Операцію не знайдено');
-    const n=parseItems(JSON.stringify([{type:a.type||t.type,amount:a.amount||t.amount,category:a.category||t.category,note:a.note??t.note,date:a.date||t.date,pay:a.pay||t.pay||'card'}]))[0];
+    const n=parseItems(JSON.stringify([{type:a.type||t.type,amount:a.amount||t.amount,category:a.category||t.category,note:a.note??t.note,date:a.date||t.date,time:timeOf(t),pay:a.pay||t.pay||'card'}]))[0];
     if(!n)throw new Error('Некоректні дані');Object.assign(t,n,{id:t.id});saveTx();renderAll();return {ok:true};
   },
   desc:a=>{const t=tx.find(x=>x.id===a.id);return 'Змінити операцію «'+(t?t.note||t.category:a.id)+'»'}},
@@ -3514,6 +3546,39 @@ const AI_TOOLS=[
     saveCfg(true);renderAll();return {ok:true};
   },
   desc:a=>'Налаштування: '+[a.daily_limit!=null&&'денний ліміт '+a.daily_limit,a.currency&&'валюта '+a.currency,a.pay_day&&'день зарплати '+a.pay_day].filter(Boolean).join(', ')},
+ {name:'add_piggy',write:true,description:'Поповнити копілку (додатна сума) або зняти з неї (відʼємна).',
+  parameters:{type:'object',properties:{amount:NUM},required:['amount']},
+  run(a){const v=Math.round(fnum(a.amount)*100)/100,next=Math.round(((+cfg.piggy||0)+v)*100)/100;
+    if(!v)throw new Error('Не вказана сума');if(next<0)throw new Error('У копілці немає стільки');
+    cfg.piggy=next;cfg.piggyLog=[{t:Date.now(),v},...(cfg.piggyLog||[])];saveCfg(true);renderPig();return {piggy:next}},
+  desc:a=>(a.amount<0?'Зняти з копілки ':'Додати в копілку ')+Math.abs(a.amount)},
+ {name:'set_work_day',write:true,description:'Записати зміну в графік роботи (розділ «Робота»): денна, нічна або вихідний.',
+  parameters:{type:'object',properties:{date:{type:'string',description:'YYYY-MM-DD'},shift:{type:'string',enum:['day','night','off']},hours:NUM},required:['date','shift']},
+  run(a){if(!/^\d{4}-\d{2}-\d{2}$/.test(a.date||''))throw new Error('Некоректна дата');
+    const w=workState();w.days=w.days||{};
+    const hours=a.shift==='off'?0:fnum(a.hours)||12;
+    w.days[a.date]={...w.days[a.date],shift:a.shift,hours};store.set('grafik-praca-v1',JSON.stringify(w));
+    $('#workFrame').removeAttribute('srcdoc');return {ok:true}},
+  desc:a=>`Графік ${a.date}: ${{day:'денна зміна',night:'нічна зміна',off:'вихідний'}[a.shift]}${a.shift==='off'?'':', '+(a.hours||12)+' год'}`},
+ {name:'fill_shift',write:true,description:'Відкрити розділ Uber+Glovo й заповнити форму зміни продиктованими даними. Користувач сам натискає «Зберегти».',
+  parameters:{type:'object',properties:{date:STR,kmStart:NUM,kmEnd:NUM,tStart:{type:'string',description:'HH:MM'},tEnd:{type:'string',description:'HH:MM'},uber:NUM,glovo:NUM}},
+  async run(a){
+    closeSheet();openPage('glovo');
+    for(let i=0;i<50;i++){
+      const d=$('#glovoFrame').contentDocument;
+      if(d&&d.readyState==='complete'&&d.getElementById('save')){
+        d.querySelector('nav button').click();
+        ['date','kmStart','kmEnd','tStart','tEnd','uber','glovo'].forEach(k=>{
+          const el=d.getElementById(k);if(a[k]==null||a[k]===''||!el)return;
+          el.value=a[k];['input','change'].forEach(n=>el.dispatchEvent(new Event(n,{bubbles:true})));
+        });
+        toast('Перевірте дані й натисніть «Зберегти»');return {ok:true};
+      }
+      await new Promise(r=>setTimeout(r,100));
+    }
+    throw new Error('Не вдалося відкрити форму зміни');
+  },
+  desc:a=>'Заповнити зміну: '+Object.entries(a).map(([k,v])=>({date:'дата',kmStart:'км на початок',kmEnd:'км на кінець',tStart:'початок',tEnd:'кінець',uber:'Uber',glovo:'Glovo'}[k]||k)+' '+v).join(', ')},
  {name:'open_page',description:'Відкрити розділ додатка.',
   parameters:{type:'object',properties:{page:{type:'string',enum:['list','stats','fuel','train','work','glovo','rem','set']}},required:['page']},
   run(a,ctx){ctx.nav=a.page;return {ok:true}}}
@@ -3529,6 +3594,7 @@ function agentPrompt(){
 - Відносні дати («вчора», «в понеділок») переводь у YYYY-MM-DD. Якщо дата не вказана, не передавай її.
 - Дії запису ставляться в чергу й виконуються після підтвердження, тому не стверджуй, що вже зроблено. Коротко опиши, що саме буде зроблено.
 - Якщо для нової витрати чи доходу не сказано, готівка це чи картка, спершу запитай і не додавай операцію.
+- Копілка: add_piggy. Графік роботи: set_work_day. Дані зміни таксі чи доставки (кілометри, час, Uber, Glovo): fill_shift.
 - Категорії лише зі списку: ${CATS.join(', ')}.`;
 }
 async function geminiTools(contents,system,tools){
@@ -3711,7 +3777,7 @@ function fillCur(){
 $('#list').onclick=e=>{
   const r=e.target.closest('.row');if(!r)return;
   const t=tx.find(x=>x.id===r.dataset.id);if(!t)return;
-  openSheet({mode:'review',title:'Редагувати операцію',editId:t.id,drafts:[{pay:'card',...t}]});
+  openSheet({mode:'review',title:'Редагувати операцію',editId:t.id,drafts:[{pay:'card',...t,time:timeOf(t)}]});
 };
 
 /* entry points */
@@ -3737,92 +3803,43 @@ $('#pigOpen').onclick=()=>{
   $('#ov').classList.add('open');$('#shX').onclick=closeSheet;
 };
 $('#pigOpen').onkeydown=e=>{if(e.key==='Enter')$('#pigOpen').click()};
-/* ---------- лічильник обов’язкових витрат: відлік з 20 числа ---------- */
-const factors=()=>cfg.factors||[];
-const factorSum=()=>factors().reduce((a,x)=>a+x.sum,0);
-function renderMeter(){
-  const box0=$('.meter');box0.hidden=cfg.meter===false;if(box0.hidden)return;
-  const n=new Date(),m=n.getMonth()-(n.getDate()<20?1:0);
-  const from=new Date(n.getFullYear(),m,20),to=new Date(n.getFullYear(),m+1,20);
-  const total=factorSum(),val=total*(n-from)/(to-from);
-  const info=total?money(total/Math.round((to-from)/864e5))+' в день · '+money(total)+' на місяць':'Натисніть «+» і додайте витрати';
-  if($('#mtInfo').textContent!==info)$('#mtInfo').textContent=info;
-  const txt=val.toLocaleString('uk-UA',{minimumFractionDigits:2,maximumFractionDigits:2});
-  const chars=[...txt,cfg.cur],box=$('#odo');
-  if(box.children.length!==chars.length)box.innerHTML=chars.map(()=>'<i><span></span></i>').join('');
-  chars.forEach((c,i)=>{
-    const el=box.children[i],sp=el.firstChild;
-    el.className=i===chars.length-1?'s':/\d/.test(c)?'d':'p';
-    if(sp.textContent===c)return;
-    sp.textContent=c;
-  });
+/* ---------- місцезнаходження ---------- */
+let geo=null;
+async function locate(){
+  const addr=$('#geoAddr'),xy=$('#geoXY');
+  if(!navigator.geolocation){addr.textContent='Геолокація недоступна';return null}
+  addr.textContent='Визначаю адресу…';
+  let p;
+  try{p=await new Promise((ok,no)=>navigator.geolocation.getCurrentPosition(ok,no,{enableHighAccuracy:true,timeout:15000,maximumAge:10000}))}
+  catch(e){geo=null;xy.textContent='Натисніть, щоб спробувати ще раз';addr.textContent=e.code===1?'Немає дозволу на геолокацію':'Не вдалося визначити місце';return null}
+  const lat=p.coords.latitude.toFixed(6),lon=p.coords.longitude.toFixed(6);
+  geo={lat,lon,at:Date.now(),addr:''};
+  xy.textContent=lat+', '+lon+' · ±'+Math.round(p.coords.accuracy)+' м';
+  try{
+    const r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&accept-language=uk&lat=${lat}&lon=${lon}`);
+    if(!r.ok)throw 0;
+    const a=(await r.json()).address||{};
+    const street=[a.road||a.pedestrian||a.footway||a.neighbourhood,a.house_number].filter(Boolean).join(' ');
+    geo.addr=[street,a.city||a.town||a.village].filter(Boolean).join(', ');
+  }catch(e){}
+  addr.textContent=geo.addr||'Адресу не знайдено';
+  return geo;
 }
-function openFactors(){
-  sheet={mode:'menu'};
-  $('#sheet').innerHTML=head('Місячні витрати')+
-    factors().map((x,i)=>`<div class="frow"><span>${esc(x.name)}</span><b>${money(x.sum)}</b><button type="button" data-del="${i}" aria-label="Видалити ${esc(x.name)}">✕</button></div>`).join('')+
-    `<p class="sub">Разом: ${money(factorSum())} на місяць</p>
-    <label class="f"><span>Назва</span><input id="fName" placeholder="Житло" maxlength="40"></label>
-    <label class="f"><span>Сума за місяць</span><input id="fSum" type="number" inputmode="decimal" min="0" step="0.01" placeholder="1150"></label>
-    <button class="btn main" id="fAdd" type="button">Додати</button>`;
-  $('#ov').classList.add('open');$('#shX').onclick=closeSheet;
-  const save=l=>{cfg.factors=l;saveCfg(true);renderMeter();openFactors()};
-  $('#fAdd').onclick=()=>{
-    const name=$('#fName').value.trim(),sum=Math.round(parseFloat($('#fSum').value.replace(',','.'))*100)/100;
-    if(!name||!(sum>0))return toast('Вкажіть назву і суму',true);
-    save([...factors(),{name,sum}]);
-  };
-  document.querySelectorAll('#sheet [data-del]').forEach(el=>el.onclick=()=>{
-    const i=+el.dataset.del;
-    if(el.dataset.sure)return save(factors().filter((_,k)=>k!==i));
-    el.dataset.sure=1;el.textContent='🗑';toast('Натисніть ще раз, щоб видалити');
-  });
+async function shareGeo(){
+  if(!cfg.tgTok||!cfg.tgChat){toast('Вкажіть токен Telegram-бота й chat id у налаштуваннях',true);openPage('set');return}
+  const b=$('#geoShare');b.disabled=true;
+  try{
+    const g=geo&&Date.now()-geo.at<60000?geo:await locate();
+    if(!g)return toast('Місце не визначено',true);
+    const r=await fetch(`https://api.telegram.org/bot${cfg.tgTok}/sendMessage`,{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({chat_id:cfg.tgChat,text:['📍 Я тут:',g.addr,`https://maps.google.com/?q=${g.lat},${g.lon}`].filter(Boolean).join('\n')})});
+    if(!r.ok)throw 0;
+    toast('Відправлено в Telegram');
+  }catch(e){toast('Не вдалося відправити в Telegram',true)}
+  finally{b.disabled=false}
 }
-$('#mtAdd').onclick=openFactors;
-/* вікно: витрати з 20 числа разом з покупками; дохід за весь попередній місяць (з 1 по останнє число) */
-function monthStats(){
-  const n=new Date(),m=n.getMonth()-(n.getDate()<20?1:0);
-  const from=new Date(n.getFullYear(),m,20),to=new Date(n.getFullYear(),m+1,20),incFrom=new Date(n.getFullYear(),n.getMonth()-1,1);
-  const td=today(),since=a=>{const k=dstr(a);return d=>!!d&&d>=k&&d<=td},inExp=since(from),incKey=dstr(incFrom).slice(0,7),inInc=d=>!!d&&d.slice(0,7)===incKey;
-  const accrued=factorSum()*(n-from)/(to-from);
-  const bought=tx.filter(t=>t.type==='expense'&&inExp(t.date)).reduce((a,t)=>a+t.amount,0);
-  const w=workState(),rate=w.settings&&w.settings.rate!=null?+w.settings.rate||0:23;
-  const hours=Object.entries(w.days||{}).filter(([k,r])=>inInc(k)&&r.shift!=='off').reduce((a,[,r])=>a+(+r.hours||0),0);
-  let sh=[];try{sh=JSON.parse(store.get('gz_shifts')||'[]')}catch(e){}
-  const gig=sh.filter(x=>inInc(x.date)).reduce((a,x)=>a+(x.uberNet!=null||x.glovoNet!=null?(x.uberNet||0)+(x.glovoNet||0):(x.net||0)+(x.fuel||0)),0);
-  return {from,incFrom,accrued,bought,spent:accrued+bought,left:hours*rate+gig-factorSum()-bought,work:hours*rate,hours,gig,income:hours*rate+gig};
-}
-let monthT=null;
-function openMonth(){
-  sheet={mode:'menu'};
-  $('#sheet').innerHTML=head('Витрати й дохід')+`<div class="duo">
-    <div class="out"><small id="mxOutFrom">Витрати</small><b id="mxOut"></b><span id="mxCur"></span></div>
-    <div class="in"><small id="mxInFrom">Дохід</small><b id="mxIn"></b><span>zł</span></div></div>
-    <div class="rest"><small>Прогноз залишку після всіх витрат</small><b id="mxRest"></b></div><p class="sub" id="mxRestInfo"></p>
-    <div class="rest"><small>Реальний баланс (карта + готівка)</small><b id="mxReal"></b></div>
-    <div class="rest lost"><small id="mxLostT"></small><b id="mxLost"></b></div><p class="sub" id="mxOutInfo"></p><p class="sub" id="mxInInfo"></p>`;
-  $('#ov').classList.add('open');$('#shX').onclick=closeSheet;
-  const f=v=>v.toLocaleString('uk-UA',{minimumFractionDigits:2,maximumFractionDigits:2});
-  const draw=()=>{
-    if(!$('#mxOut')||!$('#ov').classList.contains('open')){clearInterval(monthT);return}
-    const m=monthStats();
-    const dm=d=>pad(d.getDate())+'.'+pad(d.getMonth()+1);
-    $('#mxOutFrom').textContent='Витрати з '+dm(m.from);$('#mxInFrom').textContent='Дохід за '+m.incFrom.toLocaleDateString('uk-UA',{month:'long'});
-    $('#mxOut').textContent=f(m.spent);$('#mxRest').textContent=f(m.left)+' zł';$('#mxRest').classList.toggle('neg',m.left<0);$('#mxIn').textContent=f(m.income);$('#mxCur').textContent=cfg.cur;
-    $('#mxOutInfo').textContent='Обов’язкові '+money(m.accrued)+' плюс покупки '+money(m.bought);
-    const real=sumBal(tx);$('#mxReal').textContent=money(real);$('#mxReal').classList.toggle('neg',real<0);
-    const lost=Math.round((m.left-real)*100)/100;
-    $('#mxLostT').textContent=lost<0?'Понад прогноз (ніде не враховано)':'Ніде не враховано (прогноз − баланс)';
-    $('#mxLost').textContent=money(Math.abs(lost));$('#mxLost').classList.toggle('plus',lost<=0);
-    $('#mxRestInfo').textContent='Дохід мінус обов’язкові за місяць '+money(factorSum())+' і покупки '+money(m.bought);
-    $('#mxInInfo').textContent='Робота '+f(m.work)+' zł ('+f(m.hours)+' год) + Uber і Glovo '+f(m.gig)+' zł';
-  };
-  clearInterval(monthT);draw();monthT=setInterval(draw,200);
-}
-$('#mtOpen').onclick=openMonth;
-$('#mtOpen').onkeydown=e=>{if(e.key==='Enter')openMonth()};
-(function tick(){renderMeter();requestAnimationFrame(tick)})();
-$('#sMeter').onchange=e=>{cfg.meter=e.target.checked;saveCfg(true);renderMeter()};
+$('#geoRef').onclick=locate;$('#geoShare').onclick=shareGeo;
+locate();
 $('#sGoal').onchange=e=>{cfg.piggyGoal=Math.max(0,parseFloat(e.target.value)||0);saveCfg(true);renderPig();toast('Ціль збережено')};
 $('#mexp').onclick=()=>{
   sheet={mode:'menu'};
@@ -3920,7 +3937,7 @@ function showPaid(amount,note,b0,b1,l0,l1){
   const bal=cardBal;
   const b0=bal(),l0=limitInfo();
   const id=uid(),category=guessCat(note);
-  tx.push({id,type:'expense',amount,category,note,date:today(),pay:'card'});
+  tx.push({id,type:'expense',amount,category,note,date:today(),time:nowTime(),pay:'card'});
   saveTx();renderAll();
   if(category==='Інше')aiCat(id,note);
   showPaid(amount,note,b0,bal(),l0&&l0.left,l0&&limitInfo().left);
